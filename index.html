@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#03050f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SLYME EATS GALAXY VER.4.6</title>
+<title>SLYME EATS GALAXY VER.4.7</title>
 <meta name="claude:search" content="A portrait browser game set in a neon-lit space station: drag or reach out with a tentacle to gulp smaller slimes and grow from asteroid to shining galaxy. Eating in time with the generated music plays melody notes and adds instrument layers. Six stages in three difficulties with S to D ranks and a score breakdown, a level road that opens new slymes, skies and a hard mode, five starter characters, a stardust capsule machine, a collection book and local records.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -210,6 +210,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 #stBanner b i{font-style:normal;color:var(--pk);margin-right:.5em;text-shadow:0 0 8px rgba(255,63,191,.9)}
 #stBanner span{display:block;font-weight:700;font-size:.92em;color:#ffe7a8;margin-top:.15em}
 /* v4.5: the speech bubble is one small pixel canvas, drawn like the HUD (see drawBubble) */
+#runNum{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:1;visibility:hidden}
 #serif{position:absolute;left:0;top:0;pointer-events:none;z-index:2;visibility:hidden}
 /* ---------- v4.4: select screens = fewer words, bigger words (1em = 14px on a 390px wide phone) ---------- */
 #ui.pick::after{background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(0,0,10,.45) 100%)}
@@ -279,8 +280,8 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
  <div class="how"><canvas id="cvHow1" class="px"></canvas><div><b>DRAG<small>なぞる</small></b>ゆびで なぞると、スライムが ぬるっと ついてくる。かさなった ちいさい スライムを ぱくっ。</div></div>
  <div class="how"><canvas id="cvHow2" class="px"></canvas><div><b>TAP<small>タップ</small></b>タップした ところへ しょくしゅが のびて、つかまえて ごっくん。</div></div>
  <div class="how"><canvas id="cvHow3" class="px"></canvas><div><b>RING<small>わっか</small></b>まわりの わっかが すっと とじた しゅんかんに たべると PERFECT！ そのたびに メロディが なって、きょくが ふえていく。</div></div>
- <div class="how"><canvas id="cvHow4" class="px"></canvas><div><b>GROW<small>そだつ</small></b>たべるほど おおきくなって、小惑星→惑星→恒星→銀河→輝く銀河 へ。じぶんより おおきい スライムには はじかれるよ。</div></div>
- <div class="how"><canvas id="cvHow5" class="px"></canvas><div><b>SCORE<small>スコアで きそう</small></b>PERFECT は ×2、GREAT は ×1.5。おおきい スライムの すぐ そばで たべると RISKY ×1.5。さいごに PERFECT の わりあい・ぶつからない・コンボを きらさない で ボーナス。みぎしたの NEXT は つぎの ランクの めやす。</div></div>
+ <div class="how"><canvas id="cvHow4" class="px"></canvas><div><b>GROW<small>そだつ</small></b>たべるほど おおきくなって、小惑星→惑星→恒星→銀河→輝く銀河 へ。じぶんより おおきい スライムには はじきとばされて、COMBO が 0 に。</div></div>
+ <div class="how"><canvas id="cvHow5" class="px"></canvas><div><b>SCORE<small>スコアで きそう</small></b>PERFECT は ×2、GREAT は ×1.5。おおきい スライムの すぐ そばで たべると RISKY ×1.5。さいごに PERFECT の わりあい・ぶつからない・TEMPO を きらさない で ボーナス。みぎしたの NEXT は つぎの ランクの めやす。</div></div>
  <div class="how"><canvas id="cvHow6" class="px"></canvas><div><b>LEVEL<small>つづけると</small></b>あそぶたびに XP が たまって レベルアップ。むずかしい モード、あたらしい そら、レベルで あえる スライムが ひらいていく。</div></div>
  <div class="row"><button class="btn" id="btnHowBack"><span class="en">BACK</span><span class="jp">もどる</span></button><button class="btn big" id="btnHowPlay"><span class="en">▶ TRY IT</span><span class="jp">あそんでみる</span></button></div>
 </section>
@@ -309,6 +310,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 <section id="scrPlay" class="scr">
  <button class="btn tiny" id="btnPause"><span class="en">II</span></button>
  <div id="stBanner"></div>
+ <canvas class="px" id="runNum"></canvas>
  <canvas class="px" id="serif"></canvas>
  <div class="guide" id="guide"><canvas id="cvHand" class="px"></canvas><div id="guideText"></div></div>
  <div class="panel" id="pausePanel">
@@ -385,7 +387,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 
 'use strict';
 /* ============================================================
-   SLYME EATS GALAXY  VER.4.6  (every line now belongs to the moment it is said in)
+   SLYME EATS GALAXY  VER.4.7  (flung away by the big ones, a combo that only a big one can break)
    (C) 2026 GALAXY SLYME FROM HOSHIKUZU STATION
    ============================================================ */
 const $ = id => document.getElementById(id);
@@ -472,7 +474,7 @@ const SERIF = {
   first: ['え、こっち来てない？', '目が合っちゃった…', 'あの口、開いてない？', '私、ねらわれてる？', '逃げたほうがいい？'],   // ステージ最初の1体：近づかれた瞬間（まだ食べられていない）
   base: ['食べられたー！', 'え、私がごはん？', 'かまずに飲んで！', '胃の中、見学します', 'まずいって言ったのに', 'せめて味わって！',
     '残さず食べてね', '消化だけはやめて', '食レポお願いします', '口の中が銀河！？', '食べられたので早退', '本日のランチ、私'],         // 食べられた瞬間（いつでも）
-  combo: ['まだ食べるの！？', '前の人も食べられた！', 'おかわり早すぎ！', '食べ放題じゃないよ！', '並んだ先が口だった', 'みんな胃で合流ね'], // つづけて食べられている（CHAIN 3 以上 または COMBO 10 以上）
+  combo: ['まだ食べるの！？', '前の人も食べられた！', 'おかわり早すぎ！', '食べ放題じゃないよ！', '並んだ先が口だった', 'みんな胃で合流ね'], // つづけて食べられている（COMBO 3 以上＝大物に ぶつからずに 3びき以上 食べつづけている）
   hurry: ['あと数秒で逃げ切れた', '時間切れまで待って！', '最後の一口が私！？', 'ラストオーダーが私', '終了間際に食べるな！'],        // 残り 9秒を切った
   huge: ['で、でかすぎる！', 'さっきまで小さかったよね', '育ちすぎでしょ！', '私、米つぶサイズ？', '何匹食べたらそうなる'],         // プレイヤーが 恒星(STAR) 以上に育っていて、自分は小さい
   big: ['ほぼ同じ大きさだよ！？', '私、大盛りですけど', '一口でいくの！？', '口に入らないって！'],                               // プレイヤーと ほぼ同じ大きさなのに食べられた
@@ -553,7 +555,7 @@ const MISSIONS = [
   { id: 'perfect10', text: '今日は PERFECT を 10回 だす', key: 'perfect', goal: 10, mode: 'sum' },
   { id: 'eat40', text: '今日は スライムを 40ひき たべる', key: 'eat', goal: 40, mode: 'sum' },
   { id: 'chain8', text: '今日は CHAIN を 8回 つなぐ', key: 'chain', goal: 8, mode: 'sum' },
-  { id: 'combo20', text: '1回の プレイで コンボ 20', key: 'combo', goal: 20, mode: 'max' },
+  { id: 'combo20', text: '1回の プレイで TEMPO 20', key: 'combo', goal: 20, mode: 'max' },
   { id: 'star', text: '恒星の すがたまで おおきくなる', key: 'form', goal: 2, mode: 'max' },
   { id: 'tap10', text: 'しょくしゅで 10ひき つかまえる', key: 'tap', goal: 10, mode: 'sum' },
   { id: 'score6000', text: '1回で スコア 6000 いじょう', key: 'score', goal: 6000, mode: 'max' },
@@ -909,6 +911,7 @@ const SFX = {
     oscN('triangle', 700 * Math.pow(2, up / 12), t + 0.06, 0.06, vgain(t + 0.06, 0.09, 0.002, 0.06, AU.sfx)); },
   chainTick(chain) { if (!auLive()) return; const t = AU.ctx.currentTime, m = 84 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(chain, 10)];
     oscN('square', mf(m), t, 0.07, vgain(t, 0.05, 0.002, 0.07, AU.sfx)); },
+  fling() { if (!auLive()) return; const t = AU.ctx.currentTime; const o = AU.ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(190, t + 0.05); o.frequency.exponentialRampToValueAtTime(620, t + 0.2); o.frequency.exponentialRampToValueAtTime(300, t + 0.32); o.frequency.exponentialRampToValueAtTime(480, t + 0.42); o.connect(vgain(t + 0.05, 0.16, 0.01, 0.42, AU.sfx)); o.start(t + 0.05); o.stop(t + 0.55); },
   bonk() { if (!auLive()) return; const t = AU.ctx.currentTime; const o = AU.ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.18); o.connect(vgain(t, 0.12, 0.002, 0.2, AU.sfx)); o.start(t); o.stop(t + 0.25); },
   near() { if (!auLive()) return; const t = AU.ctx.currentTime; const o = AU.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(1500, t + 0.15); o.connect(vgain(t, 0.05, 0.005, 0.15, AU.sfx)); o.start(t); o.stop(t + 0.2); },
   tentacle() { if (!auLive()) return; const t = AU.ctx.currentTime; const o = AU.ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.09); o.connect(vgain(t, 0.07, 0.002, 0.1, AU.sfx)); o.start(t); o.stop(t + 0.12); },
@@ -1225,7 +1228,7 @@ function preyRamp(pc, big) {
 }
 function drawPrey(c, x, y, R, p, t) {
   R = Math.max(1, R); x = Math.round(x); y = Math.round(y);
-  const big = p.inedible, sq = 1 + 0.08 * Math.sin(t * 7 + p.ph), sx = sq, sy = 2 - sq;
+  const big = p.inedible, sq = 1 + 0.08 * Math.sin(t * 7 + p.ph) + (p.hit ? 0.16 * p.hit * Math.sin(p.hit * 22) : 0), sx = sq, sy = 2 - sq;
   if (R < 2.2) { c.fillStyle = p.c[0]; c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); return; }
   const Rx = R * sx, Ry = R * sy, top = Math.ceil(Ry), bot = Math.ceil(Ry * 0.8);
   // warning halo on the ones that are too big to eat
@@ -1596,9 +1599,9 @@ function drawLogo(c, w, t) {
     const yy = 21 + Math.round(Math.sin(t * 4 + i * 0.8) * 1.2);
     tubeText(c, s[i], x + i * 18, yy, (Math.floor(t * 6) + i) % 12 === 0 ? '#bffaff' : '#3ff0ff', '#effeff', 3, 0, '#5a127a', '#3ff0ff');
   }
-  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.6', 1) + 4;
+  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.7', 1) + 4;
   c.fillStyle = '#ffd76a'; c.fillRect(vx - vw, 47, vw, 9); c.fillStyle = '#1a1030'; c.fillRect(vx - vw + 1, 48, vw - 2, 7);
-  ptext(c, 'VER.4.6', vx - 2, 48, '#ffd76a', 1, 2);
+  ptext(c, 'VER.4.7', vx - 2, 48, '#ffd76a', 1, 2);
   // neon underline
   const ux = Math.round(w / 2 - textW(s, 3) / 2);
   const ul = textW(s, 3) - vw - 4; c.fillStyle = '#ff3fbf'; c.fillRect(ux, 51, ul, 1); c.fillStyle = '#ffffff'; const hx = Math.floor(t * 40) % (ul + 20) - 10; if (hx >= 0 && hx < ul - 3) c.fillRect(ux + hx, 51, 3, 1);
@@ -1682,6 +1685,20 @@ G.clockShift = d => { for (const tn of G.tents || []) if (tn.ja) tn.ja += d; };
 const toWX = sx => (sx - W / 2) / G.z, toWY = sy => (sy - H / 2) / G.z;
 const toSX = wx => W / 2 + wx * G.z, toSY = wy => H / 2 + wy * G.z;
 
+// v4.7: being flung away by a slyme too big to eat. speeds are in dots per second on the screen, so it feels the same at every size
+const FLING = {
+  spd: 420,        // 初速（ドット/秒）
+  keep: 0.968,     // 1フレーム(1/60秒)ごとに 速さへかける倍率。0.92 だと 約157px しか とばず、300〜350px と両立しないため この値
+  time: 0.75,      // とんでいる秒数（この間は 操作できない）
+  wall: 0.55,      // かべの反射係数（ふだんは 0.35）
+  safe: 1.5,       // 着地した時点で 残っている むてき秒数
+  blink: 0.12,     // むてき中の 点滅の間隔（秒）
+  grace: 1.2,      // むてきが切れるとき まだ大物と重なっていたら、はなれるまで のばす上限の秒数
+  stop: 0.07,      // ぶつかった瞬間の ため
+  sx: 1.25, sy: 0.8,    // とんでいる間の 体の形（横・縦、固定）
+  wx: 1.35, wy: 0.65,   // かべに当たったときの 体の形
+  wallT: 0.14,          // かべの形を 保つ秒数
+};
 function gameStart(n) {
   const st0 = STAGES[n - 1], df = DIFFS[curDiff()], song = SONGS[st0.song], ch = CH[SV.sel] || CH.galaxy;
   const st = Object.assign({}, st0, { spd: st0.spd * df.spd, dens: st0.dens * df.dens, big: Math.min(0.6, st0.big * df.big), flee: st0.flee * df.flee });
@@ -1693,10 +1710,10 @@ function gameStart(n) {
     perfects: 0, greats: 0, eats: 0, taps: 0, chains: 0, onbeat: 0, nears: 0, df, dm: df.mult, bonks: 0, breaks: 0, risky: 0,
     spawnT: 0, lastBeatIdx: -1, beatPulse: 0, finT: 0, rushShown: false, lastSec: 99,
     tut: SV.tut ? -1 : 0, tutT: 0, dragTime: 0, trailT: 0, lateK: 0, shake: 0, perfQ: 1, slowFrames: 0, scaleBanner: 0, sx: 1, sy: 1, drag: null,
-    bite: null, tempo: 1, mdx: 0, mdy: 0, ck: 0, gp: 0, gy: 0, ln: 0, lnv: 0, pf: 0, pfv: 0, near: 0, mt: 0, suckT: 0, antK: 0,
+    fly: 0, grace: 0, flyT: 0, flyWallT: 0, fsx: 1, fsy: 1, run: 0, maxRun: 0, runPop: 0, runBits: null, bite: null, tempo: 1, mdx: 0, mdy: 0, ck: 0, gp: 0, gy: 0, ln: 0, lnv: 0, pf: 0, pfv: 0, near: 0, mt: 0, suckT: 0, antK: 0,
     serif: null, preSaid: false, serifCool: 0, serifSince: 0, tl: 0, pt: 0, ptv: 0, hdx: 0, hdy: 0, turnT: 0, serifRecent: G.serifRecent || [],
   });
-  hideSerif();
+  hideSerif(); runNum.key = ''; runNum(0, { x: 0 }, '');
   ptrs.clear();
   const bgi = bgPal(st.song); if (BG.song !== bgi) buildBG(bgi); G.bgi = bgi;
   menuMusic(false); seqStop();
@@ -1768,8 +1785,8 @@ function resolveEat(p, j, viaTap) {
   const now = G.t;
   G.chain = (now - G.lastEat < 0.5) ? G.chain + 1 : 0; G.lastEat = now;
   if (G.chain > 0) G.chains++;
-  const prevCombo = G.combo;
   G.combo += j === 'P' ? 2 : 1; G.maxCombo = Math.max(G.maxCombo, G.combo); G.comboT = G.comboWin;
+  G.run++; G.maxRun = Math.max(G.maxRun, G.run); G.runPop = 0.14; G.runBits = null; // v4.7 COMBO: only a big one can break it
   if (j === 'P') { G.streak++; G.perfects++; } else if (j === 'G') G.greats++; else G.streak = 0;
   if (j !== 'N') G.onbeat++;
   G.eats++; if (viaTap) G.taps++;
@@ -1798,7 +1815,7 @@ function resolveEat(p, j, viaTap) {
   } else addText('+' + pts, toSX(p.x), toSY(p.y) - 6, '#eafcff', 1, 0.55, -20);
   if (risky) { addText('RISKY x1.5', ps.x, ps.y + G.rd * G.z + 16, '#ff8a9e', 1, 0.75, -14); addRing({ x: ps.x, y: ps.y, r: G.rd * G.z + 4, vr: 90, life: 0.4, max: 0.4, c: '#ff4f7a', th: 1 }); }
   if (G.chain > 0) { const cc = ['#5ff6ff', '#92f5ca', '#ffe27a', '#ff8de6', '#ffffff'][G.chain % 5]; addText('CHAIN ' + (G.chain + 1), ps.x, ps.y + G.rd * G.z + 6 - Math.min(G.chain, 8) * 2, cc, G.chain >= 4 ? 2 : 1, 0.7, -30); addRing({ x: ps.x, y: ps.y, r: G.rd * G.z + 2, vr: 70 + G.chain * 12, life: 0.35, max: 0.35, c: cc, th: 1 }); }
-  if (Math.floor(G.combo / 10) > Math.floor(prevCombo / 10)) { SFX.combo(); addText(Math.floor(G.combo / 10) * 10 + ' COMBO!', W / 2, 58, '#ffe27a', 2, 1.1, -8); G.flash = Math.max(G.flash, 0.2); G.flashCol = '#ffe27a'; addRing({ x: ps.x, y: ps.y, r: 4, vr: 220, life: 0.6, max: 0.6, c: '#ffe27a', th: 2 }); }
+  if (G.run % 10 === 0) { SFX.combo(); addText(G.run + ' COMBO!', W / 2, 74, '#ffe27a', 2, 1.1, -8); G.flash = Math.max(G.flash, 0.2); G.flashCol = '#ffe27a'; addRing({ x: ps.x, y: ps.y, r: 4, vr: 220, life: 0.6, max: 0.6, c: '#ffe27a', th: 2 }); }
   trySerif(p, viaTap, risky);
   tutEvent('eat'); if (viaTap) tutEvent('tap'); if (j !== 'N') tutEvent('beat');
 }
@@ -1890,7 +1907,7 @@ function updateBite(dt, sdt) {
   if (urgent >= 1 && G.antK > 0.5) { G.suckT += dt * 34; while (G.suckT >= 1) { G.suckT -= 1; suckPart(Math.atan2(dy, dx), R, fxR() < 0.35 ? col : '#dffbff'); } }
   // 4) jelly: the top of the body lags behind and keeps wobbling after a stop; every meal puffs it up
   // v4.4: the body leans INTO the run (faster = deeper), dives a little more at the food, and the spring swings past upright after a turn
-  const lt = clamp(G.vx * G.z / 190, -1, 1) * 0.23 + G.mdx * 0.35 + dx * G.antK * 0.07, pt = clamp(G.vy * G.z / 190, -1, 1) * 0.08 + dy * G.antK * 0.03;
+  const lt = clamp(G.vx * G.z / 190, -1, 1) * (G.fly > 0 ? -0.26 : 0.23) + /* thrown: the head trails behind */ G.mdx * 0.35 + dx * G.antK * 0.07, pt = clamp(G.vy * G.z / 190, -1, 1) * 0.08 + dy * G.antK * 0.03;
   const sv = Math.hypot(G.vx, G.vy), ux = sv ? G.vx / sv : 0, uy = sv ? G.vy / sv : 0; G.turnT = Math.max(0, G.turnT - sdt);
   if (sv * G.z > 45) {
     if (ux * G.hdx + uy * G.hdy < 0.25 && G.hdx * G.hdx + G.hdy * G.hdy > 0.5 && G.turnT <= 0) { // sharp turn: the jelly is thrown the old way first, then whips over
@@ -1906,7 +1923,7 @@ function updateBite(dt, sdt) {
 
 /* ---------------- v4.3: last words of the eaten (DOM bubble over the canvas, never blocks input) ---------------- */
 function serifPool(p, tap, risky) { // only lines that are true right now; when several fit, the rarer moment wins more often
-  const now = { base: true, arm: tap, risky, hurry: G.phase === 'play' && G.len - G.playT < 9, combo: G.chain >= 2 || G.combo >= 10, huge: G.form >= 2 && p.rel < 0.6, big: p.rel >= 0.72 };
+  const now = { base: true, arm: tap, risky, hurry: G.phase === 'play' && G.len - G.playT < 9, combo: G.run >= 3, huge: G.form >= 2 && p.rel < 0.6, big: p.rel >= 0.72 };
   const c = []; let sum = 0;
   for (const k in SERIF_CFG.weight) { if (!now[k]) continue; const f = SERIF[k].filter(s => G.serifRecent.indexOf(s) < 0); if (f.length) { c.push([k, f]); sum += SERIF_CFG.weight[k]; } }
   let x = fxR() * sum; for (const [k, f] of c) { x -= SERIF_CFG.weight[k]; if (x < 0) return [k, f]; }
@@ -1956,7 +1973,7 @@ function drawBubble(q, tail, words) {
 function serifPlace(q) { // right above the eaten one, stepping aside for every text that is on the screen now
   const bad = []; // [x0, y0, x1, y1, weight]
   for (const tx of G.texts) { const w = textW(tx.s, tx.sc) / 2 + 2, rise = tx.vy < 0 ? tx.vy / 3 : 0; bad.push([tx.x - w, tx.y + rise - 2, tx.x + w, tx.y + 7 * tx.sc + 2, 12]); }
-  if (G.combo >= 2) { const w = textW(G.combo + ' COMBO', G.combo >= 20 ? 2 : 1) / 2 + 3; bad.push([W / 2 - w, 33, W / 2 + w, 56, 12]); }
+  if (G.run >= 1 || G.runBits) { const w = 46; bad.push([W / 2 - w, 32, W / 2 + w, G.combo >= 2 ? 71 : 61, 12]); }
   if (G.scaleBanner > 0) bad.push([W / 2 - 84, H * 0.3 - 3, W / 2 + 84, H * 0.3 + 43, 12]);
   if (q.gd) bad.push(q.gd.concat(12));
   const R = G.rd * G.z, hx = toSX(G.x), hy = toSY(G.y); bad.push([hx - R, hy - R * 1.1, hx + R, hy + R * 0.8, 3]);
@@ -1993,18 +2010,46 @@ function scaleUp() {
   G.score += Math.round(300 * G.form * G.dm);
   SFX.scaleUp();
 }
-function bonk(p) {
-  const dx = G.x - p.x, dy = G.y - p.y, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d;
-  G.vx = nx * 240 / G.z; G.vy = ny * 240 / G.z; p.vx -= nx * 30 / G.z; p.vy -= ny * 30 / G.z;
-  G.invul = 0.7; G.sqv += 9; G.ripI = 1; G.shake = 0.2;
-  const ps = pScreen(); burstDrops(ps.x, ps.y, 6, G.ch.body); addRing({ x: ps.x - nx * G.rd * G.z, y: ps.y - ny * G.rd * G.z, r: 3, vr: 80, life: 0.35, max: 0.35, c: '#ff4f7a', th: 1 });
-  addText('BOING', ps.x, ps.y - G.rd * G.z - 8, '#ff8a9e', 1, 0.6, -20);
-  G.bonks++; SFX.bonk(); comboBreak();
+function bonk(p) { // v4.7: thrown straight away from the big one
+  const dx = G.x - p.x, dy = G.y - p.y, d = Math.hypot(dx, dy), nx = d ? dx / d : 0, ny = d ? dy / d : 1, side = Math.abs(nx) > Math.abs(ny);
+  G.vx = nx * FLING.spd / G.z; G.vy = ny * FLING.spd / G.z; p.vx -= nx * 30 / G.z; p.vy -= ny * 30 / G.z; p.hit = 1;
+  G.fly = FLING.time; G.flyT = 0; G.flyWallT = 0; G.fsx = side ? 0.74 : 1.3; G.fsy = side ? 1.3 : 0.74; G.invul = FLING.time + FLING.safe; G.grace = FLING.grace; G.hitstop = Math.max(G.hitstop, FLING.stop);
+  G.ripI = 1; // pressed against it for a blink, then let go G.shake = 0.24; G.lnv -= nx * 2.2; G.ptv -= ny * 0.8; G.pfv += 0.8;
+  const ps = pScreen(), R = G.rd * G.z, cx = ps.x - nx * R, cy = ps.y - ny * R; burstDrops(ps.x, ps.y, 9, G.ch.body); burstDrops(cx, cy, 4, p.c[0]);
+  addRing({ x: cx, y: cy, r: 3, vr: 150, life: 0.4, max: 0.4, c: '#ff4f7a', th: 2 }); addRing({ x: cx, y: cy, r: 2, vr: 80, life: 0.35, max: 0.35, c: '#ffffff', th: 1, wob: 0.08 });
+  addText('BOING', ps.x, ps.y - R - 8, '#ff8a9e', 1, 0.6, -20);
+  G.bonks++; SFX.bonk(); SFX.fling(); comboBreak(); runBreak();
 }
+function flyWall(side) {
+  const k = clamp((side ? Math.abs(G.vx) : Math.abs(G.vy)) * G.z / 220, 0.25, 1), ps = pScreen(), R = G.rd * G.z; G.flyWallT = FLING.wallT; G.fsx = FLING.wx; G.fsy = FLING.wy; G.ripI = 1;
+  const x = ps.x + (side ? (G.x > 0 ? R : -R) : 0), y = ps.y + (side ? 0 : (G.y > 0 ? R * 0.8 : -R)); burstDrops(x, y, 3 + Math.round(4 * k), G.ch.body); addRing({ x, y, r: 2, vr: 90 * k, life: 0.3, max: 0.3, c: '#5ff6ff', th: 1 }); G.shake = Math.max(G.shake, 0.1 * k); SFX.pop();
+}
+function flyLand() { // back in control: one soft plop
+  G.fly = 0; G.invul = FLING.safe; G.vx *= 0.5; G.vy *= 0.5; G.sq = 0.23; G.sqv = 3; // the spring takes over from the flight shape
+  G.ripI = 1; const ps = pScreen(); addRing({ x: ps.x, y: ps.y, r: G.rd * G.z, vr: 60, life: 0.35, max: 0.35, c: G.ch.body, th: 1, wob: 0.09 });
+}
+// the old timed counter (TEMPO on the HUD): it still drives score, bonus and music exactly as before
 function comboBreak() {
-  if (G.combo >= 5) { SFX.comboBreak(); addText('BREAK', W / 2, 48, '#b996ff', 1, 0.8, 6); }
   if (G.combo > 0) { G.layer = Math.max(0, G.layer - 1); if (G.phase === 'play') G.breaks++; }
   G.combo = 0; G.streak = 0; G.comboT = 0;
+}
+// COMBO back to 0: the number on the plate crumbles into its own dots
+function runBreak() {
+  const n = G.run; G.run = 0; if (n < 1) return;
+  { const q = pScreen(), hw = textW('COMBO LOST', 1) / 2 + 3; addText('COMBO LOST', clamp(q.x, hw, W - hw), Math.max(q.y - G.rd * G.z - 20, 92), '#ff8a9e', 1, 1.2, -66); } // floats up from where the hero was hit if (n >= 5) SFX.comboBreak();
+  const s = String(n), L = runPlate(n), dots = [];
+  for (let i = 0; i < s.length; i++) FONT[s[i]].forEach((row, y) => { for (let b = 0; b < 5; b++) if ((row >> (4 - b)) & 1) dots.push({ x: L.tx + (i * 12 + b * 2) * L.k, y: L.y + 3 + y * 2 * L.k, vx: fxRnd(-26, 26), vy: fxRnd(-46, 4), d: fxRnd(0, 0.09) }); });
+  G.runBits = { t: 0, dots, n, w: L.w, h: L.h, c: runCol(n) };
+}
+const runCol = n => n >= 30 ? '#ffd76a' : n >= 10 ? '#ff6ad2' : '#ffffff';
+const runScale = n => 1 + 0.35 * clamp((n - 1) / 29, 0, 1); // 1 at the first meal, 1.35 from 30 on
+function runPlate(n) { const k = runScale(n), nw = Math.ceil(textW(String(n), 2) * k), w = nw + 44 + (nw & 1), x = Math.round(W / 2 - w / 2); return { x, y: 34, w, h: 6 + Math.ceil(14 * k), tx: x + 6, nw, k }; }
+// the number is its own little canvas, so it can grow smoothly while its dots stay square
+function runNum(n, L, col) {
+  const el = $('runNum'), key = n + col + L.x; if (runNum.key === key) return; runNum.key = key;
+  if (!n) { el.style.visibility = 'hidden'; return; }
+  const s = String(n), w = textW(s, 2) + 2, x = sizeCanvas(el, w, 16); otext(x, s, 1, 1, col, 2, 0);
+  el.style.width = w * S * L.k + 'px'; el.style.height = 16 * S * L.k + 'px'; el.style.transform = 'translate(' + (L.tx - L.k) * S + 'px,' + (L.y + 3 - L.k) * S + 'px)'; el.style.visibility = 'visible';
 }
 function nearMiss(p) {
   G.nears++; const ps = pScreen();
@@ -2017,7 +2062,7 @@ function nearMiss(p) {
 
 /* ---------------- tentacle (tap) ---------------- */
 function tapAt(sx, sy, ja) {
-  if (G.phase === 'finish' || G.tents.length >= 3) return;
+  if (G.phase === 'finish' || G.tents.length >= 3 || G.fly > 0) return;
   const wx = toWX(sx), wy = toWY(sy), dx = wx - G.x, dy = wy - G.y, d = Math.hypot(dx, dy) || 1;
   const maxLen = (G.r * 2.4 + 44 / G.z) * G.ch.arm;
   let best = null, bd = 1e9;
@@ -2082,7 +2127,7 @@ function updatePrey(dt) {
   }
   const pr = G.r;
   for (let i = G.prey.length - 1; i >= 0; i--) {
-    const p = G.prey[i]; p.t += dt;
+    const p = G.prey[i]; p.t += dt; if (p.hit) p.hit = Math.max(0, p.hit - dt * 1.6);
     if (p.state === 'live') {
       p.inedible = p.r >= pr * 0.92;
       const a = Math.sin(G.t * 1.3 + p.ph) * 0.7 * dt, c = Math.cos(a), s = Math.sin(a), vx = p.vx * c - p.vy * s; p.vy = p.vx * s + p.vy * c; p.vx = vx;
@@ -2093,7 +2138,7 @@ function updatePrey(dt) {
       if (G.phase === 'finish') continue;
       if (!p.inedible) { if (d < pr * 0.92 * G.ch.reach + p.r * 0.5) eatNow(p); }
       else {
-        if (d < pr * 0.82 + p.r * 0.82 && G.invul <= 0) { p.bonked = true; bonk(p); }
+        if (d < pr * 0.82 + p.r * 0.82) { p.bonked = true; if (G.invul <= 0) bonk(p); else if (G.invul < 0.12 && G.grace > 0) { G.grace -= dt; G.invul = 0.12; } }
         else if (d < (pr + p.r) * 1.32) p.near = true;
         else if (p.near && !p.nearDone && !p.bonked && d > (pr + p.r) * 1.55) { p.nearDone = true; nearMiss(p); }
       }
@@ -2139,25 +2184,31 @@ function updateGame(dt) {
   for (const q of ptrs.values()) if (!q.drag && performance.now() - q.t0 > 200) { q.drag = true; G.drag = q; }
   // player movement: springy follow with lag + inertia
   const spd = G.ch.spd * (1 + 0.3 * G.lateK);
-  if (G.drag) {
+  if (G.fly > 0) { G.fly -= sdt; G.flyT += sdt; if (G.flyT > 0.05) { G.flyT = 0; const q = pScreen(); burstDrops(q.x, q.y, 1, G.ch.body); } if (G.fly <= 0) { flyLand(); G.invul += sdt; } }
+  if (G.drag && G.fly <= 0) {
     const tx = toWX(G.drag.sx), ty = toWY(G.drag.sy);
     const k = 46 * spd * spd, c = 8.6 * spd;
     G.vx += ((tx - G.x) * k - G.vx * c) * sdt; G.vy += ((ty - G.y) * k - G.vy * c) * sdt;
     G.dragTime += dt; tutEvent('drag');
-  } else { const f = Math.exp(-1.6 * sdt); G.vx *= f; G.vy *= f; }
+  } else { const f = G.fly > 0 ? Math.pow(FLING.keep, sdt * 60) : Math.exp(-1.6 * sdt); G.vx *= f; G.vy *= f; }
   G.x += G.vx * sdt; G.y += G.vy * sdt;
   const hw = viewHW(), hh = viewHH(), mx = hw - G.rd * 0.9, myT = -hh + G.rd + 14 / G.z, myB = hh - G.rd * 0.8 - 16 / G.z;
-  if (G.x < -mx) { G.x = -mx; G.vx = Math.abs(G.vx) * 0.35; G.sqv += 2; } if (G.x > mx) { G.x = mx; G.vx = -Math.abs(G.vx) * 0.35; G.sqv += 2; }
-  if (G.y < myT) { G.y = myT; G.vy = Math.abs(G.vy) * 0.35; G.sqv -= 2; } if (G.y > myB) { G.y = myB; G.vy = -Math.abs(G.vy) * 0.35; G.sqv -= 2; }
+  const air = G.fly > 0, wb = air ? FLING.wall : 0.35;
+  if (Math.abs(G.x) > mx) { const s = G.x < 0 ? -1 : 1; if (air && G.vx * s > 0) flyWall(true); else G.sqv += 2; G.x = s * mx; G.vx = -s * Math.abs(G.vx) * wb; }
+  if (G.y < myT || G.y > myB) { const s = G.y < myT ? -1 : 1; if (air && G.vy * s > 0) flyWall(false); else G.sqv -= 2; G.y = s < 0 ? myT : myB; G.vy = -s * Math.abs(G.vy) * wb; }
   // jelly body: squash & stretch, ripple, overshooting growth
   const vs = Math.hypot(G.vx, G.vy) * G.z, stv = clamp(vs / 240, 0, 0.3);
   const ddx = vs > 1 ? G.vx * G.z / vs : 0, ddy = vs > 1 ? G.vy * G.z / vs : 0;
   G.sqv += (-190 * G.sq - 8 * G.sqv) * sdt; G.sq += G.sqv * sdt; G.sq = clamp(G.sq, -0.45, 0.45);
   const br = 0.045 * Math.sin(G.t * 3.4);
   G.sx = (1 + stv * (ddx * ddx - 0.55 * ddy * ddy)) * (1 + G.sq + br); G.sy = (1 + stv * (ddy * ddy - 0.55 * ddx * ddx)) * (1 - G.sq - br);
+  if (G.fly > 0) { // v4.7: fixed shape in the air (not tied to the speed), a flatter one for a moment on every wall
+    G.sq = 0; G.sqv = 0; G.flyWallT = Math.max(0, G.flyWallT - sdt); const w = G.flyWallT > 0, a = w ? FLING.wx : FLING.sx, b = w ? FLING.wy : FLING.sy, k = 1 - Math.exp(-50 * sdt);
+    G.fsx += (a - G.fsx) * k; G.fsy += (b - G.fsy) * k; if (Math.abs(a - G.fsx) < 0.01) G.fsx = a; if (Math.abs(b - G.fsy) < 0.01) G.fsy = b; G.sx = G.fsx; G.sy = G.fsy;
+  }
   G.ripI *= Math.exp(-2.6 * sdt); G.rip = Math.max(0.22 + stv * 1.6, G.ripI);
   G.rdv += ((G.r - G.rd) * 130 - G.rdv * 9) * sdt; G.rd += G.rdv * sdt;
-  G.invul = Math.max(0, G.invul - sdt);
+  G.invul = Math.max(0, G.invul - sdt); G.runPop = Math.max(0, G.runPop - dt); if (G.runBits && (G.runBits.t += dt) > 0.75) G.runBits = null;
   G.lx = lerp(G.lx, clamp(G.vx * G.z / 120, -1, 1), 0.2); G.ly = lerp(G.ly, clamp(G.vy * G.z / 120, -1, 1), 0.2);
   G.blinkT -= dt; if (G.blinkT <= 0) { G.blink = 0.12; G.blinkT = rnd(2, 4.5); } G.blink = Math.max(0, G.blink - dt);
   updatePrey(sdt);
@@ -2205,8 +2256,8 @@ function drawGame(dt) {
   }
   // tentacles behind body
   drawTents(t);
-  const blinkInv = G.invul > 0 && Math.floor(t * 20) % 2 === 0;
-  if (!blinkInv) drawSlimeFull(g, G.ch, ps.x, ps.y, R, { t, sx: clamp(G.sx, 0.74, 1.42), sy: clamp(G.sy, 0.74, 1.36), rip: G.rip, mouth: G.mouth, form: G.form, alpha: 0.86, blink: G.blink > 0, lx: G.lx, ly: G.ly, ck: G.ck, gp: G.gp, gy: G.gy, ln: G.tl, pt: G.pt, mdx: G.mdx, mdy: G.mdy, near: nk, mt: G.mt, lumps });
+  const fk = G.fly > 0 ? 0.14 : 0, blinkInv = G.invul > 0 && G.fly <= 0 && Math.floor(t / FLING.blink) % 2 === 0;
+  if (!blinkInv) drawSlimeFull(g, G.ch, ps.x, ps.y, R, { t, sx: clamp(G.sx, 0.74 - fk, 1.42 + fk), sy: clamp(G.sy, 0.74 - fk, 1.36 + fk), rip: G.rip, mouth: G.mouth, form: G.form, alpha: 0.86, blink: G.blink > 0, lx: G.lx, ly: G.ly, ck: G.ck, gp: G.gp, gy: G.gy, ln: G.tl, pt: G.pt, mdx: G.mdx, mdy: G.mdy, near: nk, mt: G.mt, lumps });
   // being swallowed : the front is sucked in first, the rest is pulled after it like warm mochi
   for (const p of G.prey) if (p.state === 'stretch') drawSucked(p, R, t);
   // particles
@@ -2261,6 +2312,21 @@ function drawTents(t) {
     }
   }
 }
+function plateHud(x, y, w, h, line, a) { // the same notched plate as the speech bubble, in HUD dots
+  const ga = g.globalAlpha; g.globalAlpha = ga * 0.74 * a; g.fillStyle = '#04061a'; g.fillRect(x + 3, y + 1, w - 6, h - 2); g.fillRect(x + 1, y + 3, 2, h - 6); g.fillRect(x + w - 3, y + 3, 2, h - 6);
+  g.globalAlpha = ga * a; g.fillStyle = line; g.fillRect(x + 2, y, w - 4, 1); g.fillRect(x + 2, y + h - 1, w - 4, 1); g.fillRect(x, y + 2, 1, h - 4); g.fillRect(x + w - 1, y + 2, 1, h - 4);
+  for (const X of [x + 1, x + w - 3]) for (const Y of [y + 2, y + h - 3]) g.fillRect(X, Y, 2, 1);
+  for (const X of [x + 2, x + w - 3]) { g.fillRect(X, y + 1, 1, 1); g.fillRect(X, y + h - 2, 1, 1); } g.globalAlpha = ga;
+}
+function drawRun() {
+  if (G.run >= 1) {
+    const L = runPlate(G.run), pop = G.runPop > 0, col = runCol(G.run); plateHud(L.x, L.y, L.w, L.h, pop ? '#ffffff' : G.run >= 10 ? col : '#2fb4cc', 1);
+    runNum(G.run, L, pop ? '#ffffff' : col); otext(g, 'COMBO', L.tx + L.nw + 4, L.y + L.h - 11, '#9fbdf0', 1, 0); return;
+  }
+  runNum(0, { x: 0 }, ''); const b = G.runBits; if (!b) return; // the plate flickers out, the number falls apart into dots
+  const x = Math.round(W / 2 - b.w / 2); if (b.t < 0.42 && Math.floor(b.t * 24) % 2 === 0) plateHud(x, 34, b.w, b.h, '#ff4f7a', 1 - b.t);
+  for (const q of b.dots) { const k = Math.max(0, b.t - q.d); if (k > 0.62) continue; g.fillStyle = k < 0.12 ? '#ffffff' : k > 0.45 ? '#7a2a5a' : b.c; const s = k > 0.4 ? 1 : 2; g.fillRect(Math.round(q.x + q.vx * k), Math.round(q.y + q.vy * k + 130 * k * k), s, s); }
+}
 function drawHUD(t) {
   // cockpit HUD plates (thin, translucent, so the field stays visible)
   g.globalAlpha = 0.62; g.fillStyle = '#04061a'; g.fillRect(0, 0, W, 30); g.globalAlpha = 0.32; g.fillRect(0, 30, W, 2); g.globalAlpha = 1;
@@ -2281,12 +2347,11 @@ function drawHUD(t) {
   otext(g, FORMS[G.form].en, 52, 14, '#3ff0ff', 1, 0);
   // goal
   const goalOk = G.form >= G.st.goal; otext(g, goalOk ? 'GOAL CLEAR!' : 'GOAL: ' + FORMS[G.st.goal].en, 4, 23, goalOk ? '#7dffb0' : '#9fbdf0', 1, 0);
-  // combo + draining gauge
+  // v4.7: COMBO plate (meals since the last big one) + a small TEMPO line (the timed counter behind the score)
+  drawRun();
   if (G.combo >= 2) {
-    const big = G.combo >= 20 ? 2 : 1, pul = G.beatPulse > 0.6 ? 1 : 0;
-    otext(g, G.combo + ' COMBO', W / 2, 36 - pul, G.combo >= 30 ? '#ffd76a' : G.combo >= 10 ? '#ff6ad2' : '#ffffff', big, 1);
-    const gw = 44, gk = clamp(G.comboT / G.comboWin, 0, 1), gy = 36 + 8 * big + 1;
-    g.fillStyle = '#03050f'; g.fillRect(W / 2 - gw / 2 - 1, gy - 1, gw + 2, 4); g.fillStyle = '#1a2348'; g.fillRect(W / 2 - gw / 2, gy, gw, 2); g.fillStyle = gk < 0.3 ? '#ff4f7a' : '#ffd76a'; g.fillRect(W / 2 - gw / 2, gy, Math.round(gw * gk), 2);
+    const ts = 'TEMPO ' + G.combo, tw = textW(ts, 1), gw = 26, x0 = Math.round(W / 2 - (tw + 4 + gw) / 2), gk = clamp(G.comboT / G.comboWin, 0, 1), y = 62;
+    otext(g, ts, x0, y, '#8ea3d4', 1, 0); g.fillStyle = '#03050f'; g.fillRect(x0 + tw + 3, y + 2, gw + 2, 4); g.fillStyle = '#1a2348'; g.fillRect(x0 + tw + 4, y + 3, gw, 2); g.fillStyle = gk < 0.3 ? '#ff4f7a' : '#6f86c4'; g.fillRect(x0 + tw + 4, y + 3, Math.round(gw * gk), 2);
   }
   // music layers
   const ln = ['P', 'D', 'B', 'A', 'L'];
@@ -2368,7 +2433,7 @@ function endGame() {
   writeSave();
   LAST = { st, score: total, total, base, bAcc, bNoMiss, bFC, prate, noMiss, fullCombo, bonks: G.bonks, breaks: G.breaks, risky: G.risky, nearN: G.nears, df: G.df,
     rank, clear, dust, giftDust, dailyNow, prevBest, prevBestD, newBest: total > prevBest, newBestD: total > prevBestD, rankUp: RANK_ORDER.indexOf(rank) < (prevRankD ? RANK_ORDER.indexOf(prevRankD) : 9),
-    unlockedNew: SV.unlocked > prevUnlocked, form: G.form, maxCombo: G.maxCombo, perfects: G.perfects, eats: G.eats, ch: G.ch, song: G.song, nears: G.nears, bgi: G.bgi,
+    unlockedNew: SV.unlocked > prevUnlocked, form: G.form, maxCombo: G.maxRun, perfects: G.perfects, eats: G.eats, ch: G.ch, song: G.song, nears: G.nears, bgi: G.bgi,
     xpGain, xp0, lv0, lv1, gifts, nextR: nextRankOf(st, total),
     goalK: clamp(Math.log(G.r / R0) / Math.log(Math.pow(ZOOM_STEP, st.goal)), 0, 1) };
   showResult();
@@ -2649,7 +2714,7 @@ function showResult() {
   let h = row('PLAY', 'たべた とくてん', fmt(r.base), '', r.df.en + ' ×' + r.df.mult.toFixed(1) + (r.risky ? ' ・ RISKY ×1.5 を ' + r.risky + 'かい' : '') + (r.nearN ? ' ・ CLOSE ' + r.nearN + 'かい' : '') + ' ふくむ');
   h += row('ACCURACY', 'PERFECT の わりあい ' + Math.round(r.prate * 100) + '%', r.bAcc ? '+' + fmt(r.bAcc) : '—', r.bAcc ? 'plus' : 'dim', 'PERFECT ' + r.perfects + ' / たべた ' + r.eats);
   h += row('NO MISS', 'ぶつからない', r.noMiss ? '+' + fmt(r.bNoMiss) : '—', r.noMiss ? 'plus' : 'dim', r.noMiss ? 'いちども はじかれなかった！' : (r.eats < 10 ? '10ぴき いじょう たべると ねらえる' : 'BOING ' + r.bonks + 'かい'));
-  h += row('FULL COMBO', 'コンボを きらさない', r.fullCombo ? '+' + fmt(r.bFC) : '—', r.fullCombo ? 'plus' : 'dim', r.fullCombo ? 'さいごまで つながった！' : (r.eats < 10 ? '10ぴき いじょう たべると ねらえる' : 'BREAK ' + r.breaks + 'かい'));
+  h += row('TEMPO KEEP', 'テンポを きらさない', r.fullCombo ? '+' + fmt(r.bFC) : '—', r.fullCombo ? 'plus' : 'dim', r.fullCombo ? 'さいごまで つながった！' : (r.eats < 10 ? '10ぴき いじょう たべると ねらえる' : 'とぎれた ' + r.breaks + 'かい'));
   $('resBreakBody').innerHTML = h;
   $('resBestLbl').textContent = r.df.en + ' ベスト';
   $('resBest').innerHTML = (r.newBestD ? '<span class="newbest">NEW </span>' : '') + fmt(Math.max(r.total, r.prevBestD));
@@ -2676,10 +2741,10 @@ function allClearHTML(r) {
     + (rest.length ? '<small class="left">' + rest.join(' と ') + ' は まだ のこってるよ</small>' : '<small class="left">EASY も NORMAL も HARD も ぜんぶ せいは！</small>') + '</div>';
 }
 function shareText(r) {
-  return 'SLYME EATS GALAXY VER.4.6\n'
+  return 'SLYME EATS GALAXY VER.4.7\n'
     + 'ST' + r.st.n + ' ' + r.song.name + ' / ' + r.df.en + '\n'
     + 'SCORE ' + fmt(r.total) + ' / RANK ' + r.rank + (r.newBestD ? ' / NEW BEST' : '') + '\n'
-    + 'MAX COMBO ' + r.maxCombo + ' / PERFECT ' + Math.round(r.prate * 100) + '%' + (r.fullCombo ? ' / FULL COMBO' : '') + (r.noMiss ? ' / NO MISS' : '') + '\n'
+    + 'MAX COMBO ' + r.maxCombo + ' / PERFECT ' + Math.round(r.prate * 100) + '%' + (r.fullCombo ? ' / TEMPO KEEP' : '') + (r.noMiss ? ' / NO MISS' : '') + '\n'
     + 'LV ' + r.lv1 + ' / ' + r.ch.en + ' SLYME';
 }
 function copyScore() {
@@ -2703,7 +2768,7 @@ function makeCard(r) {
   x.fillStyle = '#ff3fbf'; x.fillRect(4, 4, cw - 8, 1); x.fillRect(4, ch - 5, cw - 8, 1); x.fillStyle = '#3ff0ff'; x.fillRect(4, 5, 1, ch - 10); x.fillRect(cw - 5, 5, 1, ch - 10);
   for (const [px, py] of [[6, 6], [cw - 8, 6], [6, ch - 8], [cw - 8, ch - 8]]) { x.fillStyle = '#8a9cc8'; x.fillRect(px, py, 2, 2); x.fillStyle = '#ffffff'; x.fillRect(px, py, 1, 1); }
   drawBadge(x, cw, 0.4, true); // badge at top (draws in a 14px band)
-  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.6', cw / 2, 43, '#ffd76a', 1, 1);
+  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.7', cw / 2, 43, '#ffd76a', 1, 1);
   // slime in reached form
   const R = 20; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.18; fcirc(x, cw / 2, 82, R * 1.7, ['#5ff6ff', '#8ff3ff', '#ffc85a', '#c78bff', '#ffffff'][r.form]); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   drawSlimeFull(x, r.ch, cw / 2, 86, R, { t: 1.3, form: r.form, mouth: 0.3 });
@@ -2713,7 +2778,7 @@ function makeCard(r) {
   // rank stamp
   const rc = { S: '#ffd76a', A: '#ff6ad2', B: '#3ff0ff', C: '#7dffb0', D: '#b996ff' }[r.rank];
   x.globalAlpha = 0.35; ringPx(x, 146, 92, 19, rc, 1); x.globalAlpha = 1; ringPx(x, 146, 92, 17, rc, 2); tubeText(x, r.rank, 146, 82, rc, mix(rc, '#ffffff', 0.7), 3, 1, '#2a0a50'); ptext(x, 'RANK', 146, 112, rc, 1, 1, '#050818'); ptext(x, 'LV ' + r.lv1, 32, 92, '#7fe9ff', 1, 1, '#050818'); ptext(x, r.df.en, 32, 102, r.df.col, 1, 1, '#050818');
-  ptext(x, 'MAX COMBO ' + r.maxCombo + (r.fullCombo ? ' FC' : ''), cw / 2, 174, '#eafcff', 1, 1); ptext(x, 'PERFECT ' + Math.round(r.prate * 100) + '%  EAT ' + r.eats, cw / 2, 184, '#eafcff', 1, 1);
+  ptext(x, 'MAX COMBO ' + r.maxCombo + '', cw / 2, 174, '#eafcff', 1, 1); ptext(x, 'PERFECT ' + Math.round(r.prate * 100) + '%  EAT ' + r.eats, cw / 2, 184, '#eafcff', 1, 1);
   ptext(x, todayStr().replace(/-/g, '.'), cw / 2, 196, '#9fdcff', 1, 1);
   ptext(x, 'SQUISH, POP, CHILL', cw / 2, 210, '#ffb3ee', 1, 1);
   ptext(x, '(C) 2026 GALAXY SLYME', cw / 2, 226, '#8a9cc8', 1, 1); ptext(x, 'FROM HOSHIKUZU STATION', cw / 2, 236, '#8a9cc8', 1, 1);
@@ -2760,6 +2825,7 @@ function resize() {
   const L = Math.floor((iw - W * S) / 2), T = Math.floor((ih - H * S) / 2);
   cv.style.left = L + 'px'; cv.style.top = T + 'px';
   UI.style.left = L + 'px'; UI.style.top = T + 'px'; UI.style.width = (W * S) + 'px'; UI.style.height = (H * S) + 'px';
+  runNum.key = '';
   UI.style.setProperty('--p', S + 'px'); hideSerif();
   UI.style.fontSize = clamp(Math.round(W * S / 27), 11, 17) + 'px';
   g.imageSmoothingEnabled = false;
