@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#03050f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SLYME EATS GALAXY VER.4.4</title>
+<title>SLYME EATS GALAXY VER.4.5</title>
 <meta name="claude:search" content="A portrait browser game set in a neon-lit space station: drag or reach out with a tentacle to gulp smaller slimes and grow from asteroid to shining galaxy. Eating in time with the generated music plays melody notes and adds instrument layers. Six stages in three difficulties with S to D ranks and a score breakdown, a level road that opens new slymes, skies and a hard mode, five starter characters, a stardust capsule machine, a collection book and local records.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -209,12 +209,8 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 #stBanner b{display:block;font-family:var(--mono);font-weight:800;font-size:1.02em;letter-spacing:.1em;color:#effdff;text-shadow:0 0 8px rgba(63,240,255,.9);white-space:nowrap}
 #stBanner b i{font-style:normal;color:var(--pk);margin-right:.5em;text-shadow:0 0 8px rgba(255,63,191,.9)}
 #stBanner span{display:block;font-weight:700;font-size:.92em;color:#ffe7a8;margin-top:.15em}
-/* speech bubbles in game pixels (--p = one dot of the canvas) */
-.serif{position:absolute;left:0;top:0;pointer-events:none;z-index:2;visibility:hidden;white-space:nowrap;font-weight:800;color:#120a34;background:#fff;line-height:1.25;letter-spacing:.01em;
- padding:calc(var(--p)*2.5) calc(var(--p)*4);will-change:transform;
- box-shadow:0 calc(var(--p)*-1) 0 #1a1140,0 var(--p) 0 #1a1140,var(--p) 0 0 #1a1140,calc(var(--p)*-1) 0 0 #1a1140,0 0 0 calc(var(--p)*2) rgba(255,106,210,.75)}
-.serif i{position:absolute;top:100%;left:0;width:calc(var(--p)*5);height:var(--p);background:#fff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140}
-.serif i::after{content:'';position:absolute;left:var(--p);top:100%;width:calc(var(--p)*3);height:var(--p);background:#fff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140,0 var(--p) 0 #1a1140}
+/* v4.5: the speech bubble is one small pixel canvas, drawn like the HUD (see drawBubble) */
+#serif{position:absolute;left:0;top:0;pointer-events:none;z-index:2;visibility:hidden}
 /* ---------- v4.4: select screens = fewer words, bigger words (1em = 14px on a 390px wide phone) ---------- */
 #ui.pick::after{background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(0,0,10,.45) 100%)}
 .pick .hdr .en{font-size:1.5em}
@@ -313,8 +309,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 <section id="scrPlay" class="scr">
  <button class="btn tiny" id="btnPause"><span class="en">II</span></button>
  <div id="stBanner"></div>
- <div class="serif" id="serif0"><span></span><i></i></div>
- <div class="serif" id="serif1"><span></span><i></i></div>
+ <canvas class="px" id="serif"></canvas>
  <div class="guide" id="guide"><canvas id="cvHand" class="px"></canvas><div id="guideText"></div></div>
  <div class="panel" id="pausePanel">
   <div class="hdr"><span class="en">PAUSE</span><span class="jp">いちじ ていし</span></div>
@@ -390,7 +385,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 
 'use strict';
 /* ============================================================
-   SLYME EATS GALAXY  VER.4.4  (bigger faces, roomier select screens, talkative prey, body leans into the run)
+   SLYME EATS GALAXY  VER.4.5  (small dot-drawn bubbles in the cockpit HUD style)
    (C) 2026 GALAXY SLYME FROM HOSHIKUZU STATION
    ============================================================ */
 const $ = id => document.getElementById(id);
@@ -489,12 +484,10 @@ const SERIF = {
   big: ['ひとくちで いくんだ…', 'シェアする量だよ？', '大盛り無料の日？'],              // おおきな えもの
 };
 const SERIF_CFG = {
-  opening: 5,                             // ステージ開始後、この体数までは かならず しゃべる（同時に出せない分は 順番待ちして出す）
-  slots: 2,                               // 同時に出せる ふきだしの数
-  show: 1.9,                              // 出ている秒数
-  cool: 0.25,                             // ひとつ出てから 次が出せるまでの秒数
-  odds: [0.7, 0.9, 1],                    // 前のひとことから n+1 体目に出る確率
-  second: 0.4,                            // もう1つ出ているときに 上の確率へかける数（しゃべりすぎ防止）
+  opening: 1,                             // ステージ開始後、この体数までは かならず しゃべる
+  show: 1.5,                              // 出ている秒数
+  cool: 0.9,                              // 消えてから 次が出せるまでの秒数（v4.5: ひと呼吸おく）
+  odds: [0.45, 0.7, 0.9, 1],              // 前のひとことから n+1 体目に出る確率
   recent: 24,                             // 直近この本数は抽選から外す（状況別ばかりにならず、base も よく出る）
 };
 
@@ -683,6 +676,25 @@ function drawGlyphs(c, s, x, y, sc) {
     }
   }
 }
+
+/* ---- v4.5: Japanese dot letters for the bubbles (16x16, 1 bit). Kana, ASCII and every kanji used in SERIF are baked in.
+   A kanji that is not in the table is made on the spot from the phone's own font, cut down to the same 16x16 dots.
+   Glyphs: DotGothic16, Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16/),
+   SIL Open Font License 1.1 (https://scripts.sil.org/OFL) ---- */
+const JF_CH = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~…、。「」〜ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろゎわゐゑをんァアィイゥウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチヂッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロヮワヰヱヲンヴヵヶ・ー一丁世中予人今件会伸低何使価倍像充入冷出切列券前効周味外大失宇宙定実容寧就届履店度庫後快急意成抜押推撮整料方既日明暮最有本来案植検歴気波消無物理生盛知神私約索終給続美職胃良葉蔵行見観解評読議貢賃質込通速適量金長閉院電願食駆高！％０１２３４５６７８９？～';
+const JF_B64 = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAGAAYABgAGAAYABgAGAAYABgAAAAYABgAAAAAADwAPAA8ADwAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2ADYANgA2AH8AfwA2AH4AbAD+AGwAbABsAAAAAAAYAH4A/wDbANsA2AD4AH4AHwAbANsA2wDbAH4AGAAAAAAAYQDzAJIAlgCUAJwA/gB/ACkAKQBJAEkAhgAAAAAAAAA8AH4AQgBCAEYAbAA4AHAAiQCFAIIAggB9AAAAAAAQABAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAAEAAQACAAIAAgACAAIAAgACAAEAAQABAACAAAAQAAgACAAIAAQABAAEAAQABAAEAAQACAAIAAgAEAAAAAAAEkAKgAcABwAKgBJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYABgAGAAYAP8AGAAYABgAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAYAAgAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAGAAAAAAAAAAAQACAAIAAgAEAAQACAAIABAAEAAgACAAQABAAAAAAAAAABwAIgBBAEEAQQBBAEEAQQBBAEEAQQAiABwAAAAAAAAAOAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAAAAAAAAAcACIAQQBBAEEAAgAEABgAIABAAEAAQAB/AAAAAAAAABwAIgBBAEEAAQACABwAAgABAEEAQQAiABwAAAAAAAAAAQADAAMABQAFAAkACQARABEAIQB/gAEAAQAAAAAAAAB+AEAAQABAAEAAXABjAEEAAQABAEEAIgAcAAAAAAAAABwAIgBBAEEAQABcAGMAQQBBAEEAQQAiABwAAAAAAAAAfwABAAIAAgAEAAQABAAIAAgACAAQABAAEAAAAAAAAAAcACIAQQBBAEEAIgAcACIAQQBBAEEAIgAcAAAAAAAAABwAIgBBAEEAQQBBAEEAIwAdAAEAQQAiABwAAAAAAAAAAAAAAAAAAAAYABgAAAAAAAAAAAAYABgAAAAAAAAAAAAAAAAAAAAAABgAGAAAAAAAAAAAABgAGAAIABAAAAAAAAAAAAAAAAAAAwAPAB4AeADAAHAAGAAOAAMAAAAAAAAAAAAAAAAAAAAAAAAAfgB+AAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAMAA8AB4AB4AAwAOABgAcADAAAAAAAAAAB4AIQBAgECAAIABAAYACAAIAAgAAAAMAAwAAAAAAAAAHAA+AGMAWwD/AKUApQClAKUAmgCAAEAAPgAAAAAAAAAIAAgACAAUABQAFAAiACIAIgA+AEEAQQBBAAAAAAAAAHwAQgBBAEEAQQBCAHwAQgBBAEEAQQBCAHwAAAAAAAAAHAAiAEEAQQBAAEAAQABAAEEAQQBBACIAHAAAAAAAAAB8AEIAQQBBAEEAQQBBAEEAQQBBAEEAQgB8AAAAAAAAAH8AQABAAEAAQABAAH4AQABAAEAAQABAAH8AAAAAAAAAfwBAAEAAQABAAEAAfgBAAEAAQABAAEAAQAAAAAAAAAAcACIAQQBBAEAAQABPAEEAQQBBAEEAIgAcAAAAAAAAAEEAQQBBAEEAQQBBAH8AQQBBAEEAQQBBAEEAAAAAAAAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAAAAAAAAABAAEAAQABAAEAAQABAAEAQQBBAEEAIgAcAAAAAAAAAEEAQgBEAEgAUABgAGAAUABIAEQARABCAEEAAAAAAAAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAfwAAAAAAAABBAEEAZwBnAHcAVQBVAFUAVQBJAEkASQBBAAAAAAAAAMMAwwDjAOMA8wDzAPsA2wDPAM8AxwDHAMMAAAAAAAAAHAAiAEEAQQBBAEEAQQBBAEEAQQBBACIAHAAAAAAAAAB8AEMAQQBBAEEAQQBCAHwAQABAAEAAQABAAAAAAAAAABwAIgBBAEEAQQBBAEEAQQBBAEkASQAmAB4AAwAAAAAAfABCAEEAQQBBAEIAfABCAEIAQgBBAEEAQQAAAAAAAAAcACIAQQBBAEAAIAAcAAIAAQBBAEEAIgAcAAAAAAAAAAAAfwAIAAgACAAIAAgACAAIAAgACAAIAAgAAAAAAAAAQQBBAEEAQQBBAEEAQQBBAEEAQQBBACIAHAAAAAAAAABBAEEAQQBBAGMAIgAiACIANgAUABQACAAIAAAAAAAAAEEASQBJAEkAXQBdAFUAVQB3ACIAIgAiACIAAAAAAAAAQQBBACIAIgAUABQACAAUABQAIgAiAEEAQQAAAAAAAABBAEEAQQAiACIAFAAUAAgACAAIAAgACAAIAAAAAAAAAH8AAgACAAQABAAIAAgAEAAQACAAIABAAH8AAAAAAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAOAAAAAABAAEAAIAAgACAAEAAQABAACAAIAAgABAAEAAAAAAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAcAAAAAAAGAAYADwAJABmAEIAQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAgADAAMAAYAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AEIAQgACAD4AQgBCAEYAOQAAAAAAAAAAAEAAQABAAFwAYgBBAEEAQQBBAEEAYgBcAAAAAAAAAAAAAAAAAAAAHAAiAEEAQABAAEAAQQAiABwAAAAAAAAAAAABAAEAAQAdACMAQQBBAEEAQQBBACMAHQAAAAAAAAAAAAAAAAAAABwAIgBBAEEAfwBAAEEAIgAcAAAAAAAAAA4AEAAQABAAfgAQABAAEAAQABAAEAAQABAAAAAAAAAAAAAAAAAAAAA9AEIAQgBCADwAQAA+AEEAQQA+AAAAAAAAAEAAQABAAFwAYgBBAEEAQQBBAEEAQQBBAAAAAAAAAAAAEAAQAAAAEAAQABAAEAAQABAAEAAQABAAAAAAAAAAAAAIAAgAAAAIAAgACAAIAAgACAAIAAgACAAwAAAAAAAAAEAAQABAAEEAQgBMAFAAYABQAEwAQgBBAAAAAAAAAAAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAAAAAAAAAAAAAAAAAAABSAG0ASQBJAEkASQBJAEkASQAAAAAAAAAAAAAAAAAAAFwAYgBBAEEAQQBBAEEAQQBBAAAAAAAAAAAAAAAAAAAAHAAiAEEAQQBBAEEAQQAiABwAAAAAAAAAAAAAAAAAAABcAGMAQQBBAEEAQQBiAFwAQABAAAAAAAAAAAAAAAAAAB0AYwBBAEEAQQBBACMAHQABAAEAAAAAAAAAAAAAAAAAXABgAEAAQABAAEAAQABAAEAAAAAAAAAAAAAAAAAAAAA+AEEAQQBAAD4AAQBBAEEAPgAAAAAAAAAAABAAEAAQAH4AEAAQABAAEAAQABAAEAAOAAAAAAAAAAAAAAAAAAAAQQBBAEEAQQBBAEEAQQAjAB0AAAAAAAAAAAAAAAAAAABBAEEAQQAiACIAFAAUAAgACAAAAAAAAAAAAAAAAAAAAEkASQBJAFUAVQBVACIAIgAiAAAAAAAAAAAAAAAAAAAAQQAiACIAFAAIABQAIgAiAEEAAAAAAAAAAAAAAAAAAABBAEEAIgAiACIAFAAUAAgACABwAAAAAAAAAAAAAAAAAH8AAQACAAQACAAQACAAQAB/AAAAAAAIAAgACAAIAAgACAAIABAACAAIAAgACAAIAAgABgAAAAAAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYAAAAIAAQABAAEAAQABAAEAAIABAAEAAQABAAEAAQAGAAAAAAAAAAAAAAAAAAAAAAAAAAMgBMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMYwxjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAYAAwABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgARABEAEQAOAAAAAA8ACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAAAAAAAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEADwAAAAAAAAAAAAAAAAAAAAcAiMCQMRAOAAAAAAAAAAAAAAAAAAAAAAAAAIAAgAf+AIgA/AOKBJEIoQjBCYIGRgAYAAAAgACAD/8AgACCAPQDjgSJCJCQkJCgkMCRgQ5CABwAAAAAAAAAAAAAAAAECAQEBAQEAgQCBAEEIQJBAYAAAAAAAAAAAAgECAQIAggCCAEIAQgBCACIIIQghEADgAAAAAAAAAAAAAAAAAHwAAwAAAH4BgQAAgACAAIABAAYAeAAAAAAA/AADgAAAAAB/A4CAAEAAQABAAIABAAYB+AAAAAAAAAAAAAAAAAB/AAAAAAD/AAYACAA4AEQAhAEDwAAAAAAAAGAAHwAAAAAB/4ADAAQACAB4AEQAhAEEAgPgAAAAAAAAAAAAACAAIwH4wCAgPwDggSBCIEIgQiCBwQAOAAAAIAAgACGD/OAgECAAPwDgwSAiICQgJCAiIMHAgA8AAABAAEAAQgBBB/iAhICEwYRBBCEEAgQCCAQIBPAAAAAAAECAQUBAoEJH+QCEgIRBhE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AgACAAIAAAAAAAAAAAAAQBHgE1gUSBREGEQQRBREE4gB8AMADAAAAABAIEAh8CJMJEQoQihCMEIwQiBCJIQiiAHwAwAMAAAAAAAAAAAAAIAAgACAAPgAgACAAIAPgBDgEJgPBAAAAAAAgACAAIAAgAD8AIAAgACAAIAfgCDgIJgghB8CAAAAAAAAD8AAMAAACAAIABAAEfAWCBgEAAQABAAYD+AAAAAAAAAI8AkIGwgUBBQEGAQYBBAEEAQACAAIABAA4A8AAAAAAAAAH/AAIABAAYACAAfwGAggBA4EEQgRGA/gAAAAAAgACAAIAAhweIgJCAoIDAgYCBgQKBAoEEgRSA4IAAAAAAAAAA/4ACAAQAGAAgAF+B4EMAIAAgACAAwf8AAAAAAAAAAAAAAEAAQAPPAHCAYEDgQMBBQEFAQkCCQwBMAAAAgACAAIAHjwCwwMBAgCGAIYAigCKAJIBEgISDAJwAAAAAAfwABAAIAAgAfwCQwRBCICQgJE8kUKSQRJCDDwAAAAAB/wAGAB4AIAD/AwCAYECQQJCAfwDAAcPCJCQYEAAAMAAwADAH/wBAAPgAjMEPAg4CPARMAIwAjACAAH+AAAAgACAAIABAAEAAgACAATAhSCGIIwhCCEQIhAcAAAAAAAAAAAAAAAAD/8AAQBCAEIARABIAFAAgACAAQAGAAAAAAAP/4AAgACAQQBBAEIARABIAIAAgAEAAgAMAAAAAAAAAAAAAAAAAgAEAAgAEAAgAOADIAQgACAAIAAgACAAAAAAgAEAAgAEAAgAGAAoAMgDCAwIAAgACAAIAAgACAAAAAAAAAAAACAAIAf/BAEEAQQBBAIAAgAEABgAYAOAAAAAQABAAEAP/wgBCAEIAQgBCAIAAgAEAAgAEADgBwAAAAAAAAAAAAAAAAAH/gBAAEAAQABAAEAAQABAD/8AAAAAAAAAAB//AEAAQABAAEAAQABAAEAAQABAAEA//4AAAAAAAAAAAAAAEAAQD/4AMABwAHAA0AEQAhAEEAgQAOAAAAAEAAQABAAEH/+ADAAUACQARACEAQQCBAwEEAQAeAAAAEAAQABAD/8AQQBBAIEAgQCBAQEBAQIBBAIIPAAAAAAAigCFAIKf/gCCAIIBAgECAQICAgICBAIIBBB4AAAAAACAAIAAgAD+H8AAQABAAEAAf5/gACAAIAAgACAAIAAAAIEAgoCBQP6/wABAAEAAQAB/v+AAIAAgACAAIAAgAAAAQABAAIAA/wEBAQECAgQCCAQABAAIABAAYAGADgAAAACKAIUBAoH+AgICAgQECAQQCAAIABAAIADAAwAcAAAAAAABAAEAAgAD/4QIBAgICBAQABAAIAAgAEABgAYAAAAABQECgQFCAAP/hAgECAgIEBAAEAAgACAAQAGABgAAAAAAAAAAAA//AAEAAQABAAEAAQABAAEAAQABD/8AAQAAAAoABQACn/4AAgACAAIAAgACAAIAAgACAAIf/gACAAACBAIEAgQCBB//ggQCBAIEAgQCCAAIABAAYAOAAAAAAAIFAgaCBUIEn/+CBAIEAgQCBAIIAAgAEABgA4AAAAAAAAADAADAACAMAIMAgICAAQABAAIABAAYAOAHAAAAAAAACgYFAYKAQBgBBgEBAQACAAIABAAIADABwA4AAAAAAAAAAAAP/AAEAAQACAAIABAAEAAoAEQBggYBGACAAAAAAAUAAp/9QAQABAAIAAgAEAAQACgARAGCBgEYAIAAAAAAAAEAAQABB4F4h8CNAQEBAQIBBAE4AQABAAD/gAAAAAAFAgKCAUIPAvEPgRoCAgICBAIIAnACAAIAAf8AAAAAAAAAAAQBBAECAQIBAQIBAgAEAAQACAAwAMAHAAAAAAAACgAFCAKIAgQCBAICBAIEAAgACAAQAGABgA4AAAAAAAAgACAAQAB/gICBAIIAhIEIYQASAAwACAAQAOAHAAAAAEUAQoCBQP8BAQIBBAEJAhDCACQAGAAQACABwA4AAAAAAwA8D+AAIAAgACAf/4AgACAAIABAAEAAgAMADAAAAAADADwP4QAigCFAIL//gCAAIAAgAEAAQACAAwAMAAAAAAAAAAAAAIAEQQIhASEBAQACAAIABAAIADABwAAAAAAAAAAAAICIQIRAhCCCIQIBAAIAAgAEABgAYAOAAAAAAAAFAAKBAVCACIEIQQRCBAIABAAEAAgAMADABwAAAAAAAAAAAA//AAAAAAAAH/+AIAAgACAAQABAAIABAAYAAAAAAgAJH/yAAgAAAAA//wBAAEAAQACAAIABAAIADAAAAAQABAAEAAQABAAHAATgBBgEBgQABAAEAAQABAAEAAAABAQEEgQJBAQEAAcABOAEGAQGBAAEAAQABAAEAAQAAAAAIAAgACAAIAAgH/+AIAAgACAAIABAAEAAgAMADAAAAAAAAAAAAA/+AAAAAAAAAAAAAAAAAAAAAAAAH/8AAAAAAAAD/4AAgACAAQEBAMIAJAAYABwAIgDBAwAMAAAAAAAAQABAAEAP/gAEAAgAEAAgAEAByAZGGEEAQIBAAEAAAAAAAAEAAQABAAEAAgACAAQABAAIABAAYAGABgAAAAAAAAAAAAEIAQgBBAEEAgICAgIBBAEEAQgAiACQAAAAAAAAAQACgQlBCIEEAQQCAgICAgEEAQQBCACIAJAAAAAAAAABgAJBCkEJgQQBBAICAgICAQQBBAEIAIgAkAAAAAAAAAAEAAQABAAEBgQYBOAHAAQABAAEAAQABAAD/wAAAAAACggFCAKIAAgMCDAJwA4ACAAIAAgACAAIAAf+AAAAAAADCASIBIgDCAgIMAnADgAIAAgACAAIAAgAB/4AAAAAAAAAAA//AAEAAQABAAIAAgAEAAQACAAwAMAHAAAAAAAABQACn/9AAgACAAIABAAEAAgACAAQAGABgA4AAAAAAAABgAJ//kADgAIAAgAEAAQACAAIABAAYAGADgAAAAAAAAAAAAAAAMABIAIgAhAECAgECAIQAgABAACAAEAAAAAAAAABAASAwkEhAiACEAQICAQIAhACAAEAAIAAQAAAAAAAAAMABIDEgSMCIAIQBAgIBAgCEAIAAQAAgABAAAAAACAAIAAgACAP/4AgACACJAIiBCEEIQggkCCAIAHAAAAAJQAigCFAIA//gCAAIAIkAiIEIQQhCCCQIIAgAcAAAAAhgCJAIkAhj/+AIAAgAiQCIgQhBCEIIJAggCABwAAAAAAAAAAAH/+AAIABgAECAgGEAEgAcAAQAAgACAAAAAAAAAAAA4AAeAAHAAADgAB4AAYAAAcAAOAAHAADAAAAAAAAAEAAQABAAIAAgAEAAQgBBAIEAgIEAQQ/H8CAAIAAAAAAAgACAAQCBAGIAHAAGAAkAEIAgQEABgAIAAAAAAAAAAAAD/8AgACAAIAAgB//gIAAgACAAIAAgAB/AAAAAAAAAAAAAACAAIAAgAC/B+EAQQBCAEIARABIAEAAQAAAAIAAgACAAIAAn4/ggICAgYCBAEIARABIAEAAQABAAAAAAAAAAAAAAAAAB/wABAAEAAQACAAIAAgACA//AAAAAAAAAAAP/gACAAIAAgACAAQABAAEAAQABAAEH/+AAAAAAAAAAAAAAAAH/gACAAIAAgP+AAIAAgACB/4AAgAAAAAAAAAAD/8AAQABAAEAAQf/AAEAAQABAAEP/wABAAAAAAAAB/4AAAAAAAAP/wABAAEAAQACAAIABAAIADAHwAAAAAAEAgQCBAIEAgQCBAIEAgQCBAIABAAEAAgAMAPAAAAAAAEgASABIAEgASABIIIggiECIQQiBCQIKBAwAAAAAAAACAAIAAgACAAIAAgBCAIIBAgICBAIYAmADgAAAAAAAAAAAA//CAEIAQgBCAEIAQgBCAEIAQgBD/8IAQAAAAAAAAAAAAAAAAf+BAIEAgQCBAQABAAIAAgAEABgA4AAAAAAD/8IAQgBCAEIAQgCAAIAAgAEAAQACAAwAMAHAAAAAAgACAAID/8CCAIIAggCCAIIAggf/4AIAAgACAAIAAAAAAAAD/8AAQADAEIARABIAFAAQABAAEAAQB//gAAAAAAAD/8AAQABAAEAAQf/AAIAAgAEAAgAMADABwAAAAAAAAAAAAgABgEBgQBBAAIAAgAEAAgAEABgAYAOAAAAAAAAigCFAIKf/hACEAIQAhACEAQABAAIABAAIAHADgAAAAAAAAAAAAAgACAD/wAhACEAIQBBAEEAQQCBAQEGHgAAAAAAAAAAAQABAAH/AggECAgIABAAEAAgAEABgAYAAAAAAAAAAAAAAAAAAAAAYADwAPAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//4AAAAAAAAAAAAAAAAAAAAAAAAAAP/+AQABAAEAAQABAAEAAQABAAEAAQABAA4AAAABEBEQERAREBEQ//4REBEQERAREBHwEAAQAB/+EAAAAACAAIAAgD/+IIIggiCCIIIggj/+IIIAgACAAIAAgAAAAAA/8AAgBmADwAGA//4BhAGIAZABgAGAAYABgA8AAAAAgACAAIAAgACAAIAAgAFAAUACIAQgCBAQCCAEQAMAAACAAIABQAIgBBAYDGfzAAAAAA/4ABAAEAAgACAAQAAABBAEkASQCJAJ/hkQGhAoEEv/CBAIEAgQCBAIEAgQAAAAgAFAAiAEEAgIF/RgAwAAP/4BAAIQBAgI/D8CAAIAAAQQBBAIEAn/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';
+const JF = new Map();
+{ const bin = atob(JF_B64); Array.from(JF_CH).forEach((ch, i) => { const rows = []; for (let y = 0; y < 16; y++) rows.push(bin.charCodeAt(i * 32 + y * 2) << 8 | bin.charCodeAt(i * 32 + y * 2 + 1)); JF.set(ch, rows); }); }
+const jfAdv = ch => ch.charCodeAt(0) < 128 ? 8 : 16;
+function jfGlyph(ch) {
+  let g16 = JF.get(ch); if (g16) return g16;
+  const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d', { willReadFrequently: true });
+  x.font = '600 16px "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.fillText(ch, 0, 14);
+  const d = x.getImageData(0, 0, 16, 16).data; g16 = []; for (let y = 0; y < 16; y++) { let v = 0; for (let i = 0; i < 16; i++) if (d[(y * 16 + i) * 4 + 3] > 110) v |= 0x8000 >> i; g16.push(v); }
+  JF.set(ch, g16); return g16;
+}
+function jfWidth(s) { let w = 0; for (const ch of s) w += jfAdv(ch); return w; }
+function jfText(c, s, x, y, col) { c.fillStyle = col; for (const ch of s) { const G16 = jfGlyph(ch); for (let r = 0; r < 16; r++) { const row = G16[r]; for (let b = 0; b < 16; b++) if (row & (0x8000 >> b)) { let e = b + 1; while (e < 16 && row & (0x8000 >> e)) e++; c.fillRect(x + b, y + r, e - b, 1); b = e; } } x += jfAdv(ch); } }
 
 /* ============================================================
    AUDIO  (Web Audio API, all sounds generated, original songs)
@@ -1587,9 +1599,9 @@ function drawLogo(c, w, t) {
     const yy = 21 + Math.round(Math.sin(t * 4 + i * 0.8) * 1.2);
     tubeText(c, s[i], x + i * 18, yy, (Math.floor(t * 6) + i) % 12 === 0 ? '#bffaff' : '#3ff0ff', '#effeff', 3, 0, '#5a127a', '#3ff0ff');
   }
-  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.4', 1) + 4;
+  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.5', 1) + 4;
   c.fillStyle = '#ffd76a'; c.fillRect(vx - vw, 47, vw, 9); c.fillStyle = '#1a1030'; c.fillRect(vx - vw + 1, 48, vw - 2, 7);
-  ptext(c, 'VER.4.4', vx - 2, 48, '#ffd76a', 1, 2);
+  ptext(c, 'VER.4.5', vx - 2, 48, '#ffd76a', 1, 2);
   // neon underline
   const ux = Math.round(w / 2 - textW(s, 3) / 2);
   const ul = textW(s, 3) - vw - 4; c.fillStyle = '#ff3fbf'; c.fillRect(ux, 51, ul, 1); c.fillStyle = '#ffffff'; const hx = Math.floor(t * 40) % (ul + 20) - 10; if (hx >= 0 && hx < ul - 3) c.fillRect(ux + hx, 51, 3, 1);
@@ -1685,9 +1697,9 @@ function gameStart(n) {
     spawnT: 0, lastBeatIdx: -1, beatPulse: 0, finT: 0, rushShown: false, lastSec: 99,
     tut: SV.tut ? -1 : 0, tutT: 0, dragTime: 0, trailT: 0, lateK: 0, shake: 0, perfQ: 1, slowFrames: 0, scaleBanner: 0, sx: 1, sy: 1, drag: null,
     bite: null, tempo: 1, mdx: 0, mdy: 0, ck: 0, gp: 0, gy: 0, ln: 0, lnv: 0, pf: 0, pfv: 0, near: 0, mt: 0, suckT: 0, antK: 0,
-    serifs: [null, null], serifOwe: [], serifCool: 0, serifSince: 0, tl: 0, pt: 0, ptv: 0, hdx: 0, hdy: 0, turnT: 0, serifRecent: G.serifRecent || [],
+    serif: null, serifCool: 0, serifSince: 0, tl: 0, pt: 0, ptv: 0, hdx: 0, hdy: 0, turnT: 0, serifRecent: G.serifRecent || [],
   });
-  hideSerifs();
+  hideSerif();
   ptrs.clear();
   const bgi = bgPal(st.song); if (BG.song !== bgi) buildBG(bgi); G.bgi = bgi;
   menuMusic(false); seqStop();
@@ -1906,24 +1918,33 @@ function serifPool(p, j) { // first matching situation that still has a fresh li
   for (const k of sit) { const f = fresh(k); if (f.length) return f; }
   const f = fresh('base'); return f.length ? f : SERIF.base;
 }
-function hideSerifs() { G.serifs = [null, null]; G.serifOwe = []; for (const b of SBUB) b.el.style.visibility = 'hidden'; }
-function serifFree() { const L = G.serifs || []; let n = 0, k = -1; for (let i = 0; i < SERIF_CFG.slots; i++) if (L[i]) n++; else if (k < 0) k = i; return { n, k }; }
+function hideSerif() { G.serif = null; $('serif').style.visibility = 'hidden'; }
 function trySerif(p, j) {
-  G.serifSince++;
-  if (G.eats <= SERIF_CFG.opening) { G.serifOwe.push({ p, j, t: G.t }); flushSerif(); return; } // the first ones always talk
-  if (G.serifCool > 0 || G.serifOwe.length) return;
-  const f = serifFree(); if (f.k < 0) return;
-  if (fxR() >= SERIF_CFG.odds[Math.min(G.serifSince, SERIF_CFG.odds.length) - 1] * (f.n ? SERIF_CFG.second : 1)) return;
-  speak(p, j, false);
+  G.serifSince++; if (G.serif) return; // one voice at a time
+  if (G.eats > SERIF_CFG.opening && (G.serifCool > 0 || fxR() >= SERIF_CFG.odds[Math.min(G.serifSince, SERIF_CFG.odds.length) - 1])) return;
+  speak(p, j);
 }
-function flushSerif() { if (!G.serifOwe.length || G.serifCool > 0 || serifFree().k < 0) return; const o = G.serifOwe.shift(); speak(o.p, o.j, G.t - o.t > 0.3); }
-function speak(p, j, late) { // late: already in the belly, so the bubble hangs over the hero
-  const k = serifFree().k, b = SBUB[k], pool = serifPool(p, j), s = pool[Math.floor(fxR() * pool.length)];
+function speak(p, j) {
+  const pool = serifPool(p, j), s = pool[Math.floor(fxR() * pool.length)];
   G.serifRecent.push(s); while (G.serifRecent.length > Math.min(SERIF_CFG.recent, SERIF.base.length - 1)) G.serifRecent.shift();
-  G.serifSince = 0; G.serifCool = SERIF_CFG.cool; b.text.textContent = s;
-  const q = { s, t: 0, ax: toSX(late ? G.x : p.x), ay: late ? toSY(G.y) - G.rd * G.z * 1.3 : toSY(p.y) - p.r * G.z - 2, w: b.el.offsetWidth / S + 4, h: b.el.offsetHeight / S + 6, x: null, y: null, gd: null };
+  G.serifSince = 0;
+  const d = Math.max(1, Math.round(S / 2)), e = Math.max(1, Math.round(S / d)), cw = jfWidth(s) + e * 8, chh = 16 + e * 5; // d: css px per fine dot (the same dots as the icons), e: fine dots per HUD dot
+  const q = { s, d, e, cw, ch: chh, t: 0, ax: toSX(p.x), ay: toSY(p.y) - p.r * G.z - 2, w: cw * d / S, h: (chh + e * 2) * d / S, x: null, y: null, gd: null, look: '', hold: 0 };
   const gd = $('guide'); if (gd.classList.contains('on')) { const r = gd.getBoundingClientRect(), u = UI.getBoundingClientRect(); q.gd = [(r.left - u.left) / S, (r.top - u.top) / S, (r.right - u.left) / S, (r.bottom - u.top) / S]; }
-  G.serifs[k] = q;
+  G.serif = q;
+}
+// a HUD plate in miniature: see-through navy, one-dot cyan frame, square notches at the corners, stepped tail
+function drawBubble(q, tail, words) {
+  const c = $('serif'), e = q.e, w = q.cw, h = q.ch, x = sizeCanvas(c, w, h + e * 2, q.d), B = (col, a, b, ww, hh) => { x.fillStyle = col; x.fillRect(a, b, ww, hh); };
+  const navy = 'rgba(4,6,26,.8)', cy = '#2fb4cc';
+  B(navy, e * 3, e, w - e * 6, e * 2); B(navy, e, e * 3, w - e * 2, h - e * 6); B(navy, e * 3, h - e * 3, w - e * 6, e * 2);
+  B(cy, e * 2, 0, w - e * 4, e); B(cy, 0, e * 2, e, h - e * 4); B(cy, w - e, e * 2, e, h - e * 4);
+  for (const Y of [0, h - e * 3]) { B(cy, e * 2, Y, e, e * 3); B(cy, w - e * 3, Y, e, e * 3); } // square notches, never rounded
+  for (const Y of [e * 2, h - e * 3]) { B(cy, e, Y, e, e); B(cy, w - e * 2, Y, e, e); }
+  B(cy, e * 2, h - e, tail - e * 2, e); B(cy, tail + e * 3, h - e, w - e * 5 - tail, e); // gap for the tail
+  B(navy, tail, h - e, e * 3, e); B(cy, tail, h, e, e); B(navy, tail + e, h, e, e); B(cy, tail + e * 2, h, e, e); B(cy, tail + e, h + e, e, e);
+  B('#6f86c4', e * 2, 0, e * 3, e); B('#6f86c4', w - e * 5, 0, e * 3, e); // the same steel ends as the HUD lines
+  if (words) { const ty = Math.round((h - 16) / 2); jfText(x, q.s, e * 4, ty, '#dcf4ff'); jfText(x, q.s, e * 4 + 1, ty, '#dcf4ff'); } // struck twice: strokes as thick as the HUD letters
 }
 function serifPlace(q) { // right above the eaten one, stepping aside for every text that is on the screen now
   const bad = []; // [x0, y0, x1, y1, weight]
@@ -1931,33 +1952,28 @@ function serifPlace(q) { // right above the eaten one, stepping aside for every 
   if (G.combo >= 2) { const w = textW(G.combo + ' COMBO', G.combo >= 20 ? 2 : 1) / 2 + 3; bad.push([W / 2 - w, 33, W / 2 + w, 56, 12]); }
   if (G.scaleBanner > 0) bad.push([W / 2 - 84, H * 0.3 - 3, W / 2 + 84, H * 0.3 + 43, 12]);
   if (q.gd) bad.push(q.gd.concat(12));
-  for (const o of G.serifs) if (o && o !== q && o.x != null) bad.push([o.x - o.w / 2, o.y - o.h, o.x + o.w / 2, o.y, 40]);
   const R = G.rd * G.z, hx = toSX(G.x), hy = toSY(G.y); bad.push([hx - R, hy - R * 1.1, hx + R, hy + R * 0.8, 3]);
   let best = null, bs = 1e9; const lo = q.w / 2 + 3, hi = W - q.w / 2 - 3;
   for (let dy = -84; dy <= 48; dy += 4) for (let k = -5; k <= 5; k++) {
     const x = clamp(q.ax + k * 18, lo, hi), y = clamp(q.ay + dy, 34 + q.h, H - 44); // y = bottom edge incl. tail
     let c = Math.abs(x - q.ax) * 0.7 + Math.abs(y - q.ay) * (dy > 0 ? 2 : 1);
     for (const b of bad) { const ox = Math.min(x + q.w / 2, b[2]) - Math.max(x - q.w / 2, b[0]), oy = Math.min(y, b[3]) - Math.max(y - q.h, b[1]); if (ox > 0 && oy > 0) c += (b[4] > 5 ? 170 : 40) + ox * oy * 0.1 * b[4]; }
-    if (q.x != null) c += Math.hypot(x - q.gx, y - q.gy) * 0.35;
+    if (q.x != null && (x !== q.x || y !== q.y)) c += 130; // stays put unless something really covers it
     if (c < bs) { bs = c; best = [x, y]; }
   }
   return best;
 }
 function updateSerif(dt) {
-  G.serifCool = Math.max(0, G.serifCool - dt); flushSerif();
-  for (let i = 0; i < SERIF_CFG.slots; i++) {
-    const q = G.serifs[i], el = SBUB[i].el; if (!q) continue;
-    q.t += dt;
-    if (q.t >= SERIF_CFG.show) { G.serifs[i] = null; el.style.visibility = 'hidden'; continue; }
-    const b = serifPlace(q);
-    if (q.x == null) { q.x = b[0]; q.y = b[1]; } q.gx = b[0]; q.gy = b[1];
-    const k = 1 - Math.exp(-14 * dt); q.x += (b[0] - q.x) * k; q.y += (b[1] - q.y) * k;
-    const pop = q.t < 0.18 ? 1 + 0.16 * Math.sin(q.t / 0.18 * Math.PI) * (1 - q.t / 0.18) - 0.35 * Math.max(0, 1 - q.t / 0.06) : 1, wob = Math.sin(q.t * 17) * 0.05 * Math.exp(-q.t * 5);
-    const left = Math.round(q.x - q.w / 2 + 2) * S, top = Math.round(q.y - q.h + 2) * S;
-    el.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + (pop + wob).toFixed(3) + ',' + (pop - wob).toFixed(3) + ')';
-    el.style.opacity = q.t > SERIF_CFG.show - 0.18 ? ((SERIF_CFG.show - q.t) / 0.18).toFixed(2) : 1; el.style.visibility = 'visible';
-    SBUB[i].tail.style.left = Math.round(clamp(q.ax - (q.x - q.w / 2 + 2) - 2.5, 3, q.w - 12)) * S + 'px';
-  }
+  G.serifCool = Math.max(0, G.serifCool - dt);
+  const q = G.serif, el = $('serif'); if (!q) return;
+  q.t += dt; q.hold -= dt;
+  if (q.t >= SERIF_CFG.show) { hideSerif(); G.serifCool = SERIF_CFG.cool; return; }
+  if (q.x == null || q.hold <= 0) { const b = serifPlace(q); if (b[0] !== q.x || b[1] !== q.y) { q.x = b[0]; q.y = b[1]; q.hold = 0.35; } }
+  // no scaling, no fading: an empty plate for a blink, then the words, and an empty plate again before it is gone
+  const L = Math.round(q.x - q.w / 2), T = Math.round(q.y - q.h), words = q.t > 0.07 && q.t < SERIF_CFG.show - 0.08;
+  const tail = clamp(Math.round((q.ax - L) * S / q.d / q.e) * q.e - q.e, q.e * 5, q.cw - q.e * 8), look = L + ',' + T + ',' + tail + words;
+  if (look === q.look) return; q.look = look;
+  drawBubble(q, tail, words); el.style.transform = 'translate(' + L * S + 'px,' + T * S + 'px)'; el.style.visibility = 'visible';
 }
 function scaleUp() {
   G.form++; G.zt = ZB / Math.pow(ZOOM_STEP, G.form);
@@ -2310,7 +2326,7 @@ function pauseGame(on) {
     ptrs.clear(); G.drag = null;
   }
 }
-function quitGame() { if (CLK.pauseAt) { CLK.off += performance.now() - CLK.pauseAt; CLK.pauseAt = 0; } if (AU.ctx && AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) { } } G.on = false; G.paused = false; hideSerifs(); seqStop(); ptrs.clear(); }
+function quitGame() { if (CLK.pauseAt) { CLK.off += performance.now() - CLK.pauseAt; CLK.pauseAt = 0; } if (AU.ctx && AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) { } } G.on = false; G.paused = false; hideSerif(); seqStop(); ptrs.clear(); }
 let LAST = null;
 function endGame() {
   const st = G.st;
@@ -2651,7 +2667,7 @@ function allClearHTML(r) {
     + (rest.length ? '<small class="left">' + rest.join(' と ') + ' は まだ のこってるよ</small>' : '<small class="left">EASY も NORMAL も HARD も ぜんぶ せいは！</small>') + '</div>';
 }
 function shareText(r) {
-  return 'SLYME EATS GALAXY VER.4.4\n'
+  return 'SLYME EATS GALAXY VER.4.5\n'
     + 'ST' + r.st.n + ' ' + r.song.name + ' / ' + r.df.en + '\n'
     + 'SCORE ' + fmt(r.total) + ' / RANK ' + r.rank + (r.newBestD ? ' / NEW BEST' : '') + '\n'
     + 'MAX COMBO ' + r.maxCombo + ' / PERFECT ' + Math.round(r.prate * 100) + '%' + (r.fullCombo ? ' / FULL COMBO' : '') + (r.noMiss ? ' / NO MISS' : '') + '\n'
@@ -2678,7 +2694,7 @@ function makeCard(r) {
   x.fillStyle = '#ff3fbf'; x.fillRect(4, 4, cw - 8, 1); x.fillRect(4, ch - 5, cw - 8, 1); x.fillStyle = '#3ff0ff'; x.fillRect(4, 5, 1, ch - 10); x.fillRect(cw - 5, 5, 1, ch - 10);
   for (const [px, py] of [[6, 6], [cw - 8, 6], [6, ch - 8], [cw - 8, ch - 8]]) { x.fillStyle = '#8a9cc8'; x.fillRect(px, py, 2, 2); x.fillStyle = '#ffffff'; x.fillRect(px, py, 1, 1); }
   drawBadge(x, cw, 0.4, true); // badge at top (draws in a 14px band)
-  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.4', cw / 2, 43, '#ffd76a', 1, 1);
+  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.5', cw / 2, 43, '#ffd76a', 1, 1);
   // slime in reached form
   const R = 20; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.18; fcirc(x, cw / 2, 82, R * 1.7, ['#5ff6ff', '#8ff3ff', '#ffc85a', '#c78bff', '#ffffff'][r.form]); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   drawSlimeFull(x, r.ch, cw / 2, 86, R, { t: 1.3, form: r.form, mouth: 0.3 });
@@ -2726,7 +2742,6 @@ function shareCard() {
    LAYOUT / LOOP / INIT
    ============================================================ */
 const UI = $('ui');
-const SBUB = [0, 1].map(i => { const el = $('serif' + i); return { el, text: el.firstElementChild, tail: el.lastElementChild }; });
 const C = {};
 function resize() {
   const iw = window.innerWidth || 360, ih = window.innerHeight || 640;
@@ -2736,7 +2751,7 @@ function resize() {
   const L = Math.floor((iw - W * S) / 2), T = Math.floor((ih - H * S) / 2);
   cv.style.left = L + 'px'; cv.style.top = T + 'px';
   UI.style.left = L + 'px'; UI.style.top = T + 'px'; UI.style.width = (W * S) + 'px'; UI.style.height = (H * S) + 'px';
-  UI.style.setProperty('--p', S + 'px'); for (const b of SBUB) b.el.style.fontSize = Math.max(15, Math.round(W * S / 21.5)) + 'px';
+  UI.style.setProperty('--p', S + 'px'); hideSerif();
   UI.style.fontSize = clamp(Math.round(W * S / 27), 11, 17) + 'px';
   g.imageSmoothingEnabled = false;
   C.badge = sizeCanvas($('cvBadge'), W, 18); C.logo = sizeCanvas($('cvLogo'), W, 60); C.tslime = sizeCanvas($('cvTitleSlime'), W, 46);
