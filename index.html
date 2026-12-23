@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#03050f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SLYME EATS GALAXY VER.4.2</title>
+<title>SLYME EATS GALAXY VER.4.3</title>
 <meta name="claude:search" content="A portrait browser game set in a neon-lit space station: drag or reach out with a tentacle to gulp smaller slimes and grow from asteroid to shining galaxy. Eating in time with the generated music plays melody notes and adds instrument layers. Six stages in three difficulties with S to D ranks and a score breakdown, a level road that opens new slymes, skies and a hard mode, five starter characters, a stardust capsule machine, a collection book and local records.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -183,6 +183,38 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 #copyBox.on{display:block}
 .st-rk{font-family:var(--mono);font-size:.84em;letter-spacing:.04em;color:#a9bde8}
 .st-goal{color:#ffd76a;font-size:.84em}
+/* ---------- v4.3: next-stage road, stage banner, last words ---------- */
+.res-nav{position:sticky;bottom:-1.1em;z-index:4;width:calc(100% + 1.4em);margin:0 -.7em -1.1em;padding:.7em .7em .8em;flex:none;display:flex;flex-direction:column;align-items:center;gap:.25em;
+ background:linear-gradient(180deg,rgba(3,5,15,0) 0,rgba(3,5,15,.9) .7em,rgba(3,5,15,.97) 100%)}
+.res-nav .row{width:100%}
+.res-nav .btn.main{width:92%;font-size:1.3em;min-height:3.1em}
+.res-nav .btn.next{background:linear-gradient(180deg,#0f7f8e 0%,#0b5a78 44%,#093f60 52%,#0c5272 100%);
+ box-shadow:inset 0 1px 0 rgba(220,255,255,.65),inset 0 -2px 0 rgba(0,0,0,.45),0 0 0 1px #0d6a80,0 0 0 2px var(--cy),0 0 16px rgba(63,240,255,.85),0 0 36px rgba(63,240,255,.35),0 4px 0 2px #04060e}
+.res-nav .btn.next .en{letter-spacing:.08em;text-shadow:0 0 1px #fff,0 0 8px rgba(63,240,255,1),0 0 18px rgba(63,240,255,.6)}
+.res-nav .btn.next .jp{color:#c9fbff}
+.goal-bar{width:86%;display:flex;align-items:center;gap:.5em;font-size:.76em;margin:.35em auto 0}
+.goal-bar span{font-family:var(--mono);font-weight:800;color:#ffd76a;white-space:nowrap}
+.res-msg .goal-tip{color:#ffe7a8}
+.allclear{position:relative;padding:.55em .6em .6em;border-radius:3px;background:linear-gradient(180deg,rgba(90,58,10,.75),rgba(40,16,60,.8));box-shadow:0 0 0 1px #03050c,0 0 0 2px var(--gold),0 0 18px rgba(255,215,106,.65),0 0 44px rgba(255,63,191,.3);animation:acg 1.8s ease-in-out infinite}
+.allclear .en{font-size:1.3em;letter-spacing:.06em;color:#fff6d8;text-shadow:0 0 1px #fff,0 0 8px #ffd76a,0 0 20px rgba(255,150,60,.8);white-space:nowrap}
+.allclear .st{display:block;font-family:var(--mono);font-size:.8em;letter-spacing:.2em;color:var(--gold)}
+.allclear small{color:#ffeebc}
+.allclear .left{color:#9ff6ff}
+@keyframes acg{50%{box-shadow:0 0 0 1px #03050c,0 0 0 2px #fff3c8,0 0 28px rgba(255,215,106,.95),0 0 60px rgba(255,63,191,.45)}}
+#stBanner{position:absolute;left:4%;right:4%;top:13%;text-align:center;pointer-events:none;z-index:2;opacity:0;padding:.5em .4em .55em;
+ background:linear-gradient(90deg,transparent,rgba(4,8,30,.86) 14%,rgba(4,8,30,.86) 86%,transparent);line-height:1.35}
+#stBanner.low{top:68%}
+#stBanner::before,#stBanner::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cy),var(--pk),transparent)}
+#stBanner::before{top:0}#stBanner::after{bottom:0}
+#stBanner b{display:block;font-family:var(--mono);font-weight:800;font-size:1.02em;letter-spacing:.1em;color:#effdff;text-shadow:0 0 8px rgba(63,240,255,.9);white-space:nowrap}
+#stBanner b i{font-style:normal;color:var(--pk);margin-right:.5em;text-shadow:0 0 8px rgba(255,63,191,.9)}
+#stBanner span{display:block;font-weight:700;font-size:.92em;color:#ffe7a8;margin-top:.15em}
+/* speech bubble in game pixels (--p = one dot of the canvas) */
+#serif{position:absolute;left:0;top:0;pointer-events:none;z-index:1;visibility:hidden;white-space:nowrap;font-weight:800;color:#1a1140;background:#f6fbff;line-height:1.2;
+ padding:calc(var(--p)*1.5) calc(var(--p)*3);will-change:transform;
+ box-shadow:0 calc(var(--p)*-1) 0 #1a1140,0 var(--p) 0 #1a1140,var(--p) 0 0 #1a1140,calc(var(--p)*-1) 0 0 #1a1140}
+#serif i{position:absolute;top:100%;left:0;width:calc(var(--p)*3);height:var(--p);background:#f6fbff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140}
+#serif i::after{content:'';position:absolute;left:var(--p);top:100%;width:var(--p);height:var(--p);background:#f6fbff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140,0 var(--p) 0 #1a1140}
 </style>
 </head>
 <body>
@@ -240,6 +272,8 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 
 <section id="scrPlay" class="scr">
  <button class="btn tiny" id="btnPause"><span class="en">II</span></button>
+ <div id="stBanner"></div>
+ <div id="serif"><span id="serifText"></span><i id="serifTail"></i></div>
  <div class="guide" id="guide"><canvas id="cvHand" class="px"></canvas><div id="guideText"></div></div>
  <div class="panel" id="pausePanel">
   <div class="hdr"><span class="en">PAUSE</span><span class="jp">いちじ ていし</span></div>
@@ -266,7 +300,10 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
  <div class="row"><button class="btn small" id="btnSaveImg"><span class="en">SAVE IMAGE</span><span class="jp">がぞうを ほぞん</span></button><button class="btn small" id="btnShare"><span class="en">SHARE</span><span class="jp">シェア</span></button><button class="btn small" id="btnCopy"><span class="en">COPY SCORE</span><span class="jp">スコアを コピー</span></button></div>
  <div class="note" id="copyNote">COPY SCORE で、ともだちと くらべられる スコアの 文が コピーされるよ</div>
  <textarea id="copyBox" readonly></textarea>
- <div class="row"><button class="btn" id="btnRetry2"><span class="en">RETRY</span><span class="jp">もういちど</span></button><button class="btn big" id="btnToTitle"><span class="en">TITLE</span><span class="jp">タイトルへ</span></button></div>
+ <div class="res-nav">
+  <button class="btn big main next pulse" id="btnNext"><span class="en">NEXT STAGE ▶</span><span class="jp">つぎの ステージへ</span></button>
+  <div class="row" id="resNavRow"><button class="btn" id="btnRetry2"><span class="en">RETRY</span><span class="jp">もういちど</span></button><button class="btn small" id="btnToStage"><span class="en">STAGE SELECT</span><span class="jp">ステージを えらぶ</span></button><button class="btn small" id="btnToTitle"><span class="en">TITLE</span><span class="jp">タイトルへ</span></button></div>
+ </div>
 </section>
 
 <section id="scrZukan" class="scr">
@@ -312,7 +349,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 
 'use strict';
 /* ============================================================
-   SLYME EATS GALAXY  VER.4.2  (level road, difficulties, score breakdown, ranks in view, standard-form slymes)
+   SLYME EATS GALAXY  VER.4.3  (next-stage road, bite / chew / gulp jelly motion, last words of the eaten)
    (C) 2026 GALAXY SLYME FROM HOSHIKUZU STATION
    ============================================================ */
 const $ = id => document.getElementById(id);
@@ -378,6 +415,44 @@ const STAGES = [
   { n: 5, song: 2, len: 92, dens: 13, spd: 26, big: 0.30, flee: 0.45, grow: 0.28, goal: 3, par: 13000, stars: 4 },
   { n: 6, song: 2, len: 100, dens: 14, spd: 30, big: 0.36, flee: 0.55, grow: 0.27, goal: 4, par: 16000, stars: 5 },
 ];
+
+// v4.3: one line about each stage, shown during the count-in (only facts that STAGES / SONGS really contain)
+const STAGE_TIP = {
+  1: 'まずは PLANET を めざそう',
+  2: 'えものが にげはじめるよ',
+  3: 'あたらしい きょく！ テンポ アップ',
+  4: 'GALAXY の すがたが もくひょう',
+  5: 'さいごの きょく・スピード アップ',
+  6: 'SHINING GALAXY を めざす さいしゅうステージ',
+};
+
+/* ============================================================
+   v4.3: SERIF  食べられるスライムの ひとこと（ここを書きかえれば差し替え・追加できます）
+   ・1本 全角12文字以内 / 1行
+   ・base = いつでも出る。ほかは状況が合ったときに優先して出る
+   ・実在の人や会社の名前、政治の主張、プレイヤーへの悪口は入れない
+   ============================================================ */
+const SERIF = {
+  base: [
+    '本気は明日出す予定で…', '通知だけは切っといて', 'これが実質賃金か…', '推しにまだ貢げてない', '既読だけつけといて',
+    '有給、使いきってない', 'サブスク解約してない', '予約した美容院どうしよ', '丁寧に暮らしたかった', '意外と中あったかい',
+    'これも案件ですか？', '検索履歴は消しといて', 'タイパ良すぎん？', 'ここって電波入る？', '低評価だけはやめて',
+    'ポイント失効しちゃう', 'まあ、そういう日もある', '倍速で生きてたわ', 'ととのいました', '来世は観葉植物で',
+    '冷蔵庫にプリンある…', 'ここに就職します', '宇宙も物価高だしな', 'スクショだけ撮らせて', 'ログインボーナスが…',
+    'リモートでお願いします', '充電あと2％だったし', '会議よりはマシかな', '一周まわって快適', 'いいねより胃がいいね',
+  ],
+  perfect: ['タイミング神すぎん？', '今の、切り抜かれるね', '食べ方の解像度が高い'],      // PERFECT で たべられた
+  chain: ['前の人に続きまーす', 'これ、何の行列？', '整理券もってます'],                 // CHAIN が つづいている
+  grow: ['きみの成長、見届けた', '伸びしろの味でしょ', '最後のひと押し、私？'],          // もうすぐ つぎの すがたに なる
+  hurry: ['閉店まぎわに どうも', '終電より急いでる', '駆け込みでいいの？'],              // のこり じかん わずか
+  big: ['ひとくちで いくんだ…', 'シェアする量だよ？', '大盛り無料の日？'],              // おおきな えもの
+};
+const SERIF_CFG = {
+  show: 1.15,                             // 出ている秒数
+  cool: 0.3,                              // 消えてから次が出せるまでの秒数
+  odds: [0, 0.35, 0.7, 0.9, 1],          // 前のひとことから n+1 体目に出る確率（ならすと 3〜4体に1回）
+  recent: 24,                             // 直近この本数は抽選から外す（状況別ばかりにならず、base も よく出る）
+};
 
 /* ---- v4.2: difficulty (skill difference), ranks, level road, backgrounds ---- */
 const DIFFS = {
@@ -458,7 +533,7 @@ const SAVE_KEY = 'slymeEatsSave_v4';
 function defSave() {
   return { v: 4, plays: 0, totalScore: 0, unlocked: 1, owned: BASE_IDS.slice(), stardust: 0, lastFree: '',
     daily: { date: '', id: '', prog: 0, done: false }, best: {}, hist: {}, sel: 'galaxy', sound: true, tut: false,
-    xp: 0, claimed: 1, diff: 'N', bg: 'auto', bestD: {}, rankD: {} };
+    xp: 0, claimed: 1, diff: 'N', bg: 'auto', bestD: {}, rankD: {}, clearD: {} };
 }
 const nInt = (v, d) => (typeof v === 'number' && isFinite(v) && v >= 0) ? Math.floor(v) : d;
 let MIGRATED = false;
@@ -497,6 +572,10 @@ function loadSave() {
         const r = rd && typeof rd === 'object' ? rd[k] : null; if (typeof r === 'string' && /^[SABCD]$/.test(r)) Rk[k] = r;
       }
       if (!o.bestD && d.best[i]) { B.N = d.best[i]; Rk.N = rankOf(STAGES[i - 1], d.best[i]); }
+      // v4.3 field: which difficulties this stage was cleared on (missing in older saves = simply empty)
+      const cd = o.clearD && typeof o.clearD === 'object' ? o.clearD[i] : null, Cl = {};
+      if (cd && typeof cd === 'object') for (const k of DIFF_KEYS) if (cd[k] === true || cd[k] === 1) Cl[k] = 1;
+      if (Object.keys(Cl).length) d.clearD[i] = Cl;
       if (Object.keys(B).length) d.bestD[i] = B; if (Object.keys(Rk).length) d.rankD[i] = Rk;
     }
   } catch (e) { return defSave(); }
@@ -896,7 +975,11 @@ function drawSlime(c, ch, cx, cy, R, o) {
   const sx = o.sx || 1, sy = o.sy || 1, Rx = R * sx, Ry = R * sy, rip = o.rip || 0;
   cx = Math.round(cx); cy = Math.round(cy);
   const ext = form === 2 ? 5 : 2;
-  const bx = Math.ceil(Rx * 1.34) + ext, top = Math.ceil(Ry * 1.34) + ext, bot = Math.ceil(Ry * 0.82) + 2;
+  // v4.3 jelly parameters: ck cheek bulge (-left / +right), gp+gy bulge travelling down (gulp), ln lean (the top lags behind), lumps = food seen through the body
+  const ck = o.ck || 0, gp = o.gp || 0, gy = o.gy || 0, ln = o.ln || 0, near = o.near || 0, lumps = o.lumps && o.lumps.length ? o.lumps : null;
+  const leanAt = n => ln ? Math.round(ln * (0.78 - n) * Rx) : 0;
+  const sideK = (n, s) => { let k = 1; if (ck) { const q = (n - 0.12) / 0.42, b = Math.exp(-q * q); k += (ck * s > 0 ? Math.abs(ck) : -0.3 * Math.abs(ck)) * b; } if (gp) { const q = (n - gy) / 0.27; k += gp * (Math.exp(-q * q) * 1.1 - 0.3); } return k; };
+  const bx = Math.ceil(Rx * (1.34 + Math.abs(ck) + gp) + Math.abs(ln) * 2.1 * Rx) + ext, top = Math.ceil(Ry * 1.34) + ext, bot = Math.ceil(Ry * 0.82) + 2;
   const RP = slimeRamp(ch);
   const body = sil ? '#0a0d22' : ch.body, shade = sil ? '#0a0d22' : ch.shade, hi = sil ? '#0a0d22' : ch.hi;
   const neon = ch.line === 'neon';
@@ -914,11 +997,13 @@ function drawSlime(c, ch, cx, cy, R, o) {
     let bCol = null, bStart = 0, lCol = null, lStart = 0, fCol = null, fStart = 0;
     const nyb = py / Ry;
     const wrow = 1 + rip * 0.13 * Math.sin(nyb * 5.5 - t * 15);
+    const wL = Rx * wrow * sideK(nyb, -1), wR = Rx * wrow * sideK(nyb, 1), lsh = leanAt(nyb);
     const brow = (py & 3) * 4;
-    for (let px = -bx; px <= bx + 1; px++) {
+    for (let qx = -bx; qx <= bx + 1; qx++) {
+      const px = qx - lsh; // px: position inside the jelly, qx: position on the screen
       let bc = null, lc = null, fc = null;
-      if (px <= bx) {
-        const nx = px / (Rx * wrow), ny = nyb;
+      if (qx <= bx) {
+        const nx = px / (px < 0 ? wL : wR), ny = nyb;
         if (slymeIn(nx, ny)) {
           if (sil) bc = body;
           else {
@@ -940,6 +1025,7 @@ function drawSlime(c, ch, cx, cy, R, o) {
               const lim = form >= 4 ? 1.2 : 0.74, thr = form >= 4 ? 0.3 : 0.55;
               if (d < lim && sw > thr && (ny < -0.62 || ny > 0.5 || Math.abs(nx) > 0.58)) col = mix(form >= 4 ? '#ffffff' : '#c78bff', '#ff7ad9', d);
             }
+            if (lumps && !ch.holo) for (const lp of lumps) { const lx = px - lp.x, ly = py - lp.y, q = (lx * lx + ly * ly) / (lp.r * lp.r); if (q < 1) col = mix(col, lp.c, lp.a * (q > 0.55 ? 0.6 : 1)); }
             if (formLight) col = mix(col, '#ffffff', formLight * (0.6 + 0.4 * Math.sin(t * 6)));
             // reflected light on the lower right rim
             if (detail && !ch.holo && nx * 0.55 + ny * 0.7 > 0.3 && !slymeIn(nx * rimK, ny * rimK)) col = RP.rim;
@@ -951,8 +1037,8 @@ function drawSlime(c, ch, cx, cy, R, o) {
             if (gloss2 && ((nx - 0.62) / 0.07) ** 2 + ((ny + 0.42) / 0.05) ** 2 < 1) col = '#ffffff';
             if (gloss2 && ((nx + 0.06) / 0.05) ** 2 + ((ny + 1.0) / 0.05) ** 2 < 1) col = RP.lite;
             // stardust sealed in the jelly
-            if (specks && d < 0.95) { const hs = (Math.imul(px + 97, 73856093) ^ Math.imul(py + 89, 19349663)) >>> 0; if (hs % 89 === 0 && ((hs >>> 9) + Math.floor(t * 2.2)) % 4 !== 0) col = ny > 0.25 ? RP.speckD : RP.speck; }
-            if (R >= 6) for (let i = 0; i < SPARK.length; i++) { const sp = SPARK[i]; if (px === Math.round(sp[0] * Rx) && py === Math.round(sp[1] * Ry) && Math.sin(t * 4.3 + i * 2.1) > 0.25) col = (i & 1) ? '#ffffff' : '#bff8ff'; }
+            if (specks && d < 0.95) { const hs = (Math.imul(px + 97, 73856093) ^ Math.imul(py + 89, 19349663)) >>> 0; if (hs % 89 === 0 && ((hs >>> 9) + Math.floor(t * 2.2)) % 4 !== 0) col = ny > 0.25 ? RP.speckD : RP.speck; else if (near && hs % 89 <= near * 4 && ((hs >>> 9) + Math.floor(t * 7)) % 3 !== 0) col = '#ffffff'; }
+            if (R >= 6) for (let i = 0; i < SPARK.length; i++) { const sp = SPARK[i]; if (px === Math.round(sp[0] * Rx) && py === Math.round(sp[1] * Ry) && Math.sin(t * (near > 0.3 ? 9 : 4.3) + i * 2.1) > 0.25 - near * 0.9) col = (i & 1) ? '#ffffff' : '#bff8ff'; }
             if (ch.dark && Math.sin(px * 12.9 + py * 78.2) > 0.985 + 0.01 * Math.sin(t * 3 + px)) col = '#c9a8ff';
             bc = col;
           }
@@ -964,9 +1050,9 @@ function drawSlime(c, ch, cx, cy, R, o) {
           else if (slymeIn(nx / k3, ny / k3) && f > 0.45) fc = '#ff7a3a';
         } else if (neon && !sil && slymeIn(nx / k2, ny / k2)) fc = py < 0 ? '#1d6a8a' : '#7a2a7a';
       }
-      if (bc !== bCol) { if (bCol) bodyRuns.push(cx + bStart, cy + py, px - bStart, bCol); bCol = bc; bStart = px; }
-      if (lc !== lCol) { if (lCol) lineRuns.push(cx + lStart, cy + py, px - lStart, lCol); lCol = lc; lStart = px; }
-      if (fc !== fCol) { if (fCol) fireRuns.push(cx + fStart, cy + py, px - fStart, fCol); fCol = fc; fStart = px; }
+      if (bc !== bCol) { if (bCol) bodyRuns.push(cx + bStart, cy + py, qx - bStart, bCol); bCol = bc; bStart = qx; }
+      if (lc !== lCol) { if (lCol) lineRuns.push(cx + lStart, cy + py, qx - lStart, lCol); lCol = lc; lStart = qx; }
+      if (fc !== fCol) { if (fCol) fireRuns.push(cx + fStart, cy + py, qx - fStart, fCol); fCol = fc; fStart = qx; }
     }
   }
   const ga = c.globalAlpha;
@@ -991,7 +1077,7 @@ function drawSlime(c, ch, cx, cy, R, o) {
   const hy = Math.round(R * hyN * sy + Math.sin(t * 4) * 0.6);
   const hx = slymeHW(hyN) * Rx * (1 + rip * 0.13 * Math.sin(hyN * 5.5 - t * 15)) + hr * 0.35;
   for (const s of [-1, 1]) {
-    const x = cx + s * Math.round(hx + (o.mouth || 0) * 0.8), y = cy + hy - (s > 0 ? Math.round(Math.sin(t * 4 + 1) * 0.6) : 0);
+    const x = cx + leanAt(hyN) + s * Math.round(hx * sideK(hyN, s) + Math.max(0, o.mouth || 0) * 0.8), y = cy + hy - (s > 0 ? Math.round(Math.sin(t * 4 + 1) * 0.6) : 0);
     fcirc(c, x, y, hr + 1, outl);
     fcirc(c, x, y, hr, ch.holo ? hsl2hex(t * 160 + s * 40, 75, 82) : ch.body);
     if (hr >= 2 && !ch.holo) { c.fillStyle = RP.shade; c.fillRect(x - hr + 1, y + hr - 1, hr * 2 - 1, 1); c.fillStyle = RP.hi; c.fillRect(x - Math.round(hr * 0.5), y - Math.round(hr * 0.5), Math.max(1, Math.round(hr * 0.5)), 1); }
@@ -1001,22 +1087,25 @@ function drawSlime(c, ch, cx, cy, R, o) {
   const ex = Math.max(2, Math.round(0.31 * Rx)), ey = Math.round(-0.5 * Ry + (o.ly || 0) * R * 0.05);
   const erx = Math.max(0.6, 0.1 * Rx), ery = Math.max(1, 0.12 * Ry) * blink;
   for (const s of [-1, 1]) {
-    const ecx = cx + s * ex + Math.round((o.lx || 0) * R * 0.06), ecy = cy + ey;
+    const ecx = cx + leanAt(-0.5) + s * ex + Math.round((o.lx || 0) * R * 0.06), ecy = cy + ey;
     if (RP.dark) fellipse(c, ecx, ecy, erx + 1, ery + 1, RP.hi);
     fellipse(c, ecx, ecy, erx, ery, '#0b0a1e');
     if (blink === 1 && ery >= 2.2) { c.fillStyle = '#ffffff'; const gs = Math.max(1, Math.round(erx * 0.45)); c.fillRect(ecx - Math.round(erx * 0.45), ecy - Math.round(ery * 0.5), gs, gs); if (ery >= 4) c.fillRect(ecx + Math.round(erx * 0.35), ecy + Math.round(ery * 0.35), 1, 1); }
   }
   // the grin: wide smile with the galaxy swirl inside
   const mo = o.mouth || 0;
-  drawGrin(c, cx, cy + Math.round(-0.16 * Ry), 0.48 * Rx * (1 + mo * 0.12), 0.5 * Ry * (1 + mo * 0.6), t, ch.line === 'neon' ? '#1a0e3a' : mix(ch.line, '#0a0620', 0.55));
+  // mouth above 0 opens the grin wider, below 0 closes the lips (same grin, only its depth changes)
+  const gDep = Math.max(1, 0.5 * Ry * (mo >= 0 ? 1 + mo * 0.6 : 1 + Math.max(-1, mo) * 0.88)), gTop = -0.16 * Ry + (mo < 0 ? -mo * 0.17 * Ry : 0);
+  drawGrin(c, cx + leanAt(0.05) + Math.round((o.mdx || 0) * R), cy + Math.round(gTop + (o.mdy || 0) * R), 0.48 * Rx * (1 + mo * 0.12), gDep, o.mt == null ? t : o.mt, ch.line === 'neon' ? '#1a0e3a' : mix(ch.line, '#0a0620', 0.55), (o.mdx || 0) * 1.6, near);
   // a twinkle on the tip of the head
-  if (R >= 7) { const tw = Math.sin(t * 3.1); if (tw > -0.3) sparkle(c, cx + Math.round(0.14 * Rx), cy - Math.round(1.24 * Ry), Math.max(1, R * (tw > 0.5 ? 0.13 : 0.08)), ch.pat === 'star' ? '#ffd76a' : '#e8fdff'); }
+  if (R >= 7) { const tw = Math.sin(t * 3.1); if (tw > -0.3) sparkle(c, cx + leanAt(-1.24) + Math.round(0.14 * Rx), cy - Math.round(1.24 * Ry), Math.max(1, R * (tw > 0.5 ? 0.13 : 0.08)), ch.pat === 'star' ? '#ffd76a' : '#e8fdff'); }
 }
 // grin: (cx, top) is the middle of the upper lip, hw half width, dep depth
-function drawGrin(c, cx, top, hw, dep, t, lineCol) {
+function drawGrin(c, cx, top, hw, dep, t, lineCol, sk, near) { // sk: opens deeper on the side of the food, near: brighter swirl
   if (hw < 2.6) { c.fillStyle = '#120a34'; c.fillRect(cx - 1, top + 1, 3, 1); c.fillStyle = '#ff6ad2'; c.fillRect(cx, top + 1, 1, 1); return; }
-  const H = Math.ceil(dep), Wd = Math.ceil(hw), up = Math.ceil(dep * 0.2);
-  const ins = (x, y) => { const u = x / hw; if (u < -1 || u > 1) return false; const v = y / dep; return v >= -0.2 * Math.pow(Math.abs(u), 5) && v <= Math.pow(Math.max(0, 1 - u * u), 0.55); };
+  sk = clamp(sk || 0, -0.35, 0.35); near = near || 0;
+  const H = Math.ceil(dep * (1 + Math.abs(sk))), Wd = Math.ceil(hw), up = Math.ceil(dep * 0.2);
+  const ins = (x, y) => { const u = x / hw; if (u < -1 || u > 1) return false; const v = y / (dep * (1 + sk * u)); return v >= -0.2 * Math.pow(Math.abs(u), 5) && v <= Math.pow(Math.max(0, 1 - u * u), 0.55); };
   // swirl centre and radius
   const scy = dep * 0.5, srx = hw * 0.62, sry = dep * 0.42;
   for (let y = -up - 1; y <= H + 1; y++) for (let x = -Wd - 1; x <= Wd + 1; x++) {
@@ -1025,7 +1114,7 @@ function drawGrin(c, cx, top, hw, dep, t, lineCol) {
       const qx = x / srx, qy = (y - scy) / sry, dd = Math.sqrt(qx * qx + qy * qy);
       if (dd < 1.05) {
         const a = Math.atan2(qy, qx) / TAU, v = ((a * 2 + dd * 1.4 - t * 0.7) % 1 + 1) % 1;
-        if (v < 0.38) col = dd < 0.26 ? '#fff2fb' : dd < 0.5 ? '#ff8ade' : dd < 0.78 ? '#b45cff' : '#4a6cff';
+        if (v < 0.38 + near * 0.12) col = dd < 0.26 ? '#fff2fb' : dd < 0.5 ? '#ff8ade' : dd < 0.78 ? '#b45cff' : '#4a6cff';
         else if (v < 0.5) col = '#3a1f7a';
         else if (dd < 0.2) col = '#ffd6f5';
         else col = '#1a0e48';
@@ -1034,7 +1123,7 @@ function drawGrin(c, cx, top, hw, dep, t, lineCol) {
       c.fillStyle = col; c.fillRect(cx + x, top + y, 1, 1);
     } else if (ins(x + 1, y) || ins(x - 1, y) || ins(x, y + 1) || ins(x, y - 1)) { c.fillStyle = lineCol; c.fillRect(cx + x, top + y, 1, 1); }
   }
-  if (hw >= 6) { sparkle(c, cx - Math.round(hw * 0.58), top + Math.round(dep * 0.16), 1, '#ffd76a'); sparkle(c, cx + Math.round(hw * 0.6), top + Math.round(dep * 0.2), Math.sin(t * 4) > 0 ? 1 : 0, '#ff9ae6'); }
+  if (hw >= 6 && dep >= hw * 0.42) { sparkle(c, cx - Math.round(hw * 0.58), top + Math.round(dep * 0.16), 1, '#ffd76a'); sparkle(c, cx + Math.round(hw * 0.6), top + Math.round(dep * 0.2), Math.sin(t * 4) > 0 ? 1 : 0, '#ff9ae6'); }
 }
 // kept for small icons that still use the old round swirl
 function drawSwirl(c, cx, cy, mr, t) {
@@ -1430,9 +1519,9 @@ function drawLogo(c, w, t) {
     const yy = 21 + Math.round(Math.sin(t * 4 + i * 0.8) * 1.2);
     tubeText(c, s[i], x + i * 18, yy, (Math.floor(t * 6) + i) % 12 === 0 ? '#bffaff' : '#3ff0ff', '#effeff', 3, 0, '#5a127a', '#3ff0ff');
   }
-  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.2', 1) + 4;
+  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.3', 1) + 4;
   c.fillStyle = '#ffd76a'; c.fillRect(vx - vw, 47, vw, 9); c.fillStyle = '#1a1030'; c.fillRect(vx - vw + 1, 48, vw - 2, 7);
-  ptext(c, 'VER.4.2', vx - 2, 48, '#ffd76a', 1, 2);
+  ptext(c, 'VER.4.3', vx - 2, 48, '#ffd76a', 1, 2);
   // neon underline
   const ux = Math.round(w / 2 - textW(s, 3) / 2);
   const ul = textW(s, 3) - vw - 4; c.fillStyle = '#ff3fbf'; c.fillRect(ux, 51, ul, 1); c.fillStyle = '#ffffff'; const hx = Math.floor(t * 40) % (ul + 20) - 10; if (hx >= 0 && hx < ul - 3) c.fillRect(ux + hx, 51, 3, 1);
@@ -1527,7 +1616,10 @@ function gameStart(n) {
     perfects: 0, greats: 0, eats: 0, taps: 0, chains: 0, onbeat: 0, nears: 0, df, dm: df.mult, bonks: 0, breaks: 0, risky: 0,
     spawnT: 0, lastBeatIdx: -1, beatPulse: 0, finT: 0, rushShown: false, lastSec: 99,
     tut: SV.tut ? -1 : 0, tutT: 0, dragTime: 0, trailT: 0, lateK: 0, shake: 0, perfQ: 1, slowFrames: 0, scaleBanner: 0, sx: 1, sy: 1, drag: null,
+    bite: null, tempo: 1, mdx: 0, mdy: 0, ck: 0, gp: 0, gy: 0, ln: 0, lnv: 0, pf: 0, pfv: 0, near: 0, mt: 0, suckT: 0, antK: 0,
+    serif: null, serifCool: 0, serifSince: 0, serifRecent: G.serifRecent || [],
   });
+  $('serif').style.visibility = 'hidden';
   ptrs.clear();
   const bgi = bgPal(st.song); if (BG.song !== bgi) buildBG(bgi); G.bgi = bgi;
   menuMusic(false); seqStop();
@@ -1536,6 +1628,7 @@ function gameStart(n) {
   $('pausePanel').classList.remove('on');
   showScreen('scrPlay');
   updateGuide();
+  const sb = $('stBanner'); sb.innerHTML = '<b><i>ST' + n + '</i>' + song.name + '</b><span>' + STAGE_TIP[n] + '</span>'; sb.classList.toggle('low', G.tut >= 0); sb.style.opacity = 0;
 }
 
 /* ---------------- input on the play canvas ---------------- */
@@ -1610,7 +1703,7 @@ function resolveEat(p, j, viaTap) {
   const lt = layerTarget(); if (lt > G.layer) { G.layer = lt; const s = pScreen(); addText(LAYER_NAME[lt] + ' IN!', W / 2, H - 30, '#ffe27a', 1, 1.4, -6); addRing({ x: W / 2, y: H - 9, r: 4, vr: 90, life: 0.5, max: 0.5, c: '#ffe27a', th: 1 }); }
   SFX.gulp(G.chain); if (G.chain > 0) SFX.chainTick(G.chain);
   p.state = 'stretch'; p.t = 0; p.gm = j === 'P' ? 1.55 : j === 'G' ? 1.25 : 1; p.sx0 = p.x; p.sy0 = p.y; p.ix = rnd(-0.3, 0.3);
-  G.mouth = 1; G.sqv -= 3; G.ripI = Math.max(G.ripI, 0.7);
+  startSuck(p); G.sqv -= 3; G.ripI = Math.max(G.ripI, 0.7);
   const ps = pScreen(), my = ps.y + G.rd * G.z * 0.3;
   addRing({ x: ps.x, y: my, r: G.rd * G.z * 0.6, vr: 55, life: 0.45, max: 0.45, c: p.c[0], th: 1, wob: 0.09 });
   burstDrops(toSX(p.x), toSY(p.y), 4, p.c[0]); burstDust(ps.x, my, 4, 40, ['#ffffff', '#bff8ff', p.c[0]]);
@@ -1629,18 +1722,154 @@ function resolveEat(p, j, viaTap) {
   if (risky) { addText('RISKY x1.5', ps.x, ps.y + G.rd * G.z + 16, '#ff8a9e', 1, 0.75, -14); addRing({ x: ps.x, y: ps.y, r: G.rd * G.z + 4, vr: 90, life: 0.4, max: 0.4, c: '#ff4f7a', th: 1 }); }
   if (G.chain > 0) { const cc = ['#5ff6ff', '#92f5ca', '#ffe27a', '#ff8de6', '#ffffff'][G.chain % 5]; addText('CHAIN ' + (G.chain + 1), ps.x, ps.y + G.rd * G.z + 6 - Math.min(G.chain, 8) * 2, cc, G.chain >= 4 ? 2 : 1, 0.7, -30); addRing({ x: ps.x, y: ps.y, r: G.rd * G.z + 2, vr: 70 + G.chain * 12, life: 0.35, max: 0.35, c: cc, th: 1 }); }
   if (Math.floor(G.combo / 10) > Math.floor(prevCombo / 10)) { SFX.combo(); addText(Math.floor(G.combo / 10) * 10 + ' COMBO!', W / 2, 58, '#ffe27a', 2, 1.1, -8); G.flash = Math.max(G.flash, 0.2); G.flashCol = '#ffe27a'; addRing({ x: ps.x, y: ps.y, r: 4, vr: 220, life: 0.6, max: 0.6, c: '#ffe27a', th: 2 }); }
+  trySerif(p, j);
   tutEvent('eat'); if (viaTap) tutEvent('tap'); if (j !== 'N') tutEvent('beat');
 }
 // eating right next to a slyme too big to eat = risky, worth x1.5
 function riskyNear(q) { for (const p of G.prey) if (p !== q && p.state === 'live' && p.inedible && Math.hypot(p.x - G.x, p.y - G.y) < (G.r + p.r) * 1.6) return true; return false; }
-function swallow(p) { // prey enters the body -> grow (with overshoot)
-  p.state = 'inside'; p.t = 0;
+function swallow(p) { // prey becomes part of the body -> grow (with overshoot). always 0.16s after the catch, exactly as in v4.2
+  p.grown = true; G.pfv += 0.9 + 0.9 * p.rel;
   const add = p.r * p.r * G.st.grow * p.gm;
   let nr = Math.sqrt(G.r * G.r + add);
   if (G.form >= 4) nr = Math.min(nr, 30 / G.zt);
-  G.r = nr; G.sqv += 7; G.ripI = 1; G.rdv += 1.2 / G.z * 0; // overshoot comes from the spring
+  G.r = nr; // overshoot comes from the spring
   const ps = pScreen(); burstDrops(ps.x, ps.y - G.rd * G.z * 0.6, 3, G.ch.body);
   if (G.form < 4 && G.r >= R0 * Math.pow(ZOOM_STEP, G.form + 1)) scaleUp();
+}
+/* ---------------- v4.3: the bite, step by step (pictures only: no score, growth or judgement in here) ----------------
+   open (before the catch) -> suck -> PAKU (lips shut) -> mogu mogu (cheeks) -> gokkun (a bulge runs down the body)
+   All random numbers here come from fxR so that the play itself rolls exactly the same dice as before. */
+const GROW_AT = 0.16;                       // the body grows this long after the catch (unchanged from v4.2)
+let _fx = 20261223;
+function fxR() { _fx = Math.imul(_fx ^ _fx >>> 15, 2246822519) + 0x6D2B79F5 | 0; return ((_fx ^ _fx >>> 13) >>> 0) / 4294967296; }
+const fxRnd = (a, b) => a + fxR() * (b - a);
+const openAmt = rel => clamp(0.2 + 0.9 * rel, 0.35, 1.05); // bigger food, wider mouth
+function growNear() { if (G.form >= 4) return 0; const lo = R0 * Math.pow(ZOOM_STEP, G.form), k = (G.r / lo - 1) / (ZOOM_STEP - 1); return clamp((k - 0.72) / 0.24, 0, 1); }
+function mouthS() { const R = G.rd * G.z; return { x: toSX(G.x) + G.mdx * R, y: toSY(G.y) + R * (0.22 + G.mdy) }; }
+function suckPart(ang, R, col) { const m = mouthS(), a = ang + fxRnd(-0.75, 0.75), d = R * fxRnd(1.3, 2.3) + 4; const l = fxRnd(0.14, 0.24) / G.tempo; addPart({ k: 'suck', x0: m.x + Math.cos(a) * d - toSX(G.x), y0: m.y + Math.sin(a) * d - toSY(G.y), x: 0, y: 0, px: 0, py: 0, cv: fxRnd(-0.35, 0.35), vx: 0, vy: 0, life: l, max: l, c: col }); }
+function startSuck(p) {
+  p.rel = clamp(p.r / G.r, 0.2, 1); p.et = 0; p.grown = false;
+  G.tempo = 1 + Math.min(G.chain, 8) * 0.075;            // CHAIN: everything about the bite gets a little quicker
+  p.sd = Math.max(0.1, 0.16 / G.tempo);                  // suck time, never below 0.10s
+  const ang = Math.atan2(p.y - G.y, p.x - G.x), n = Math.round(4 + 4 * p.rel), R = G.rd * G.z;
+  for (let i = 0; i < n; i++) suckPart(ang, R, i % 3 ? '#dffbff' : p.c[0]);
+}
+function snapShut(p) { // PAKU: the food has reached the mouth
+  p.state = 'inside'; p.t = 0; G.bite = p; p.chewI = -1;
+  p.hold = Math.max(0.05, 0.085 / G.tempo); p.chews = p.rel >= 0.58 ? 3 : 2; p.cd = Math.max(0.085, 0.13 / G.tempo);
+  p.ce = p.hold + p.chews * p.cd; p.gd = Math.max(0.2, 0.3 / G.tempo);
+  G.sqv += 7; G.ripI = 1;
+  const m = mouthS(), R = G.rd * G.z; for (const s of [-1, 1]) for (let i = 0; i < 2; i++) addPart({ k: 'drop', x: m.x + s * R * 0.42, y: m.y, vx: s * fxRnd(18, 46), vy: fxRnd(-38, -10), life: 0.32, max: 0.36, c: i ? '#ffffff' : p.c[0], r: 0 });
+}
+function updateBite(dt, sdt) {
+  // tempo goes back to normal as soon as the CHAIN is over
+  if (G.t - G.lastEat >= 0.5) G.tempo += (1 - G.tempo) * (1 - Math.exp(-14 * dt));
+  const pr = G.r, R = G.rd * G.z;
+  // 1) is there food to open up for?
+  let want = 0, dx = 0, dy = 0, urgent = 0, col = '#dffbff';
+  const see = (p, k, u) => { const w = openAmt(p.rel) * k; if (u > urgent || (u === urgent && w > want)) { const ex = p.x - G.x, ey = p.y - G.y, d = Math.hypot(ex, ey) || 1; want = w; urgent = u; dx = ex / d; dy = ey / d; col = p.c[0]; } };
+  let gp = 0, gy = 0; G.antK = 0;
+  for (const p of G.prey) {
+    p.pull = Math.max(0, (p.pull || 0) - dt * 5);
+    if (p.state === 'live') {
+      if (p.inedible || G.phase === 'finish') continue;
+      const ex = p.x - G.x, ey = p.y - G.y, d = Math.hypot(ex, ey) || 1, gap = d - (pr * 0.92 * G.ch.reach + p.r * 0.5);
+      const close = -((p.vx - G.vx) * ex + (p.vy - G.vy) * ey) / d, lead = clamp(close * 0.24, pr * 0.45, pr * 2.4);
+      if (gap > lead || close < -4 / G.z) continue;
+      const k = clamp(1 - gap / lead, 0, 1); p.rel = clamp(p.r / pr, 0.2, 1); p.pull = Math.max(p.pull, k); G.antK = Math.max(G.antK, k);
+      see(p, 0.5 + 0.5 * k, k > 0.3 ? 1 : 0.5);
+    } else if (p.state === 'grab') {
+      p.rel = clamp(p.r / pr, 0.2, 1); const tn = G.tents.find(q => q.prey === p), pulling = tn && tn.st === 'pull';
+      if (pulling) { p.pull = 1; see(p, 1, 2); G.antK = 1; } else see(p, 0.4, 1);
+    } else if (p.state === 'stretch') see(p, 1, 3);
+    else if (p.state === 'inside' && p.t >= p.ce) {
+      const q = (p.t - p.ce) / p.gd;
+      if (!p.g0) { p.g0 = true; G.blink = Math.max(G.blink, 0.13); G.sqv -= 2 + 2 * p.rel; }
+      if (q < 1) { const a = (0.2 + 0.16 * p.rel) * Math.pow(Math.sin(Math.PI * clamp(q, 0, 1)), 0.8) * (0.62 + 0.5 * q); if (a > gp) { gp = a; gy = lerp(-0.6, 0.6, q * q * (3 - 2 * q)); } }
+      else if (!p.g1) { p.g1 = true; G.sqv += 3.5 + 4 * p.rel; G.ripI = Math.max(G.ripI, 0.85); G.pfv += 0.45 + 0.5 * p.rel; }
+    }
+  }
+  G.gp = gp; G.gy = gy;
+  // 2) mouth and cheeks
+  const b = G.bite && G.bite.state === 'inside' ? G.bite : null; let ck = 0, chewM = null;
+  if (b && b.t < b.ce) {
+    if (b.t < b.hold) chewM = -1;
+    else {
+      const c = (b.t - b.hold) / b.cd, i = Math.floor(c), f = Math.sin(Math.PI * (c - i));
+      if (i !== b.chewI) { b.chewI = i; G.sqv += (i & 1 ? 1 : -1) * (1.2 + 1.6 * b.rel); G.ripI = Math.max(G.ripI, 0.45); }
+      ck = (((i & 1) ^ (b.ix > 0 ? 1 : 0)) ? 1 : -1) * f * (0.15 + 0.17 * b.rel);
+      chewM = -1 + f * (0.5 + 0.4 * b.rel);
+    }
+  } else if (b && b.t < b.ce + b.gd) chewM = -0.85;
+  let tgt, rate, step = sdt;
+  if (b && b.t < b.hold) { tgt = -1; rate = 60; }                                   // lips really shut for a moment
+  else if (urgent >= 1) { tgt = want; rate = 26 * G.tempo; step = dt; }            // opens ahead of the food (also during hitstop)
+  else if (chewM != null) { tgt = chewM; rate = 45; }
+  else { tgt = want; rate = want ? 14 : 9; }
+  G.mouth += (tgt - G.mouth) * (1 - Math.exp(-rate * step));
+  G.ck += (ck - G.ck) * (1 - Math.exp(-38 * sdt));
+  const kd = 1 - Math.exp(-20 * dt), on = urgent > 0 ? 1 : 0; G.mdx += (dx * 0.17 * on - G.mdx) * kd; G.mdy += (dy * (dy < 0 ? 0.13 : 0.1) * on - G.mdy) * kd;
+  // 3) air flowing into the open mouth while a tentacle brings the food / food is about to arrive
+  if (urgent >= 1 && G.antK > 0.5) { G.suckT += dt * 34; while (G.suckT >= 1) { G.suckT -= 1; suckPart(Math.atan2(dy, dx), R, fxR() < 0.35 ? col : '#dffbff'); } }
+  // 4) jelly: the top of the body lags behind and keeps wobbling after a stop; every meal puffs it up
+  const lt = clamp(-G.vx * G.z / 240, -1, 1) * 0.13 + G.mdx * 0.35;
+  G.lnv += ((lt - G.ln) * 150 - 4.6 * G.lnv) * sdt; G.ln = clamp(G.ln + G.lnv * sdt, -0.22, 0.22);
+  G.pfv += (-210 * G.pf - 6.5 * G.pfv) * sdt; G.pf = clamp(G.pf + G.pfv * sdt, -0.1, 0.2);
+  G.near += (growNear() - G.near) * (1 - Math.exp(-4 * dt)); G.mt += dt * (1 + G.near * 1.6);
+}
+
+/* ---------------- v4.3: last words of the eaten (DOM bubble over the canvas, never blocks input) ---------------- */
+function serifPool(p, j) { // first matching situation that still has a fresh line, otherwise the base pool
+  const fresh = k => SERIF[k].filter(s => G.serifRecent.indexOf(s) < 0), sit = [];
+  if (growNear() > 0.35) sit.push('grow');
+  if (G.phase === 'play' && G.len - G.playT < 9) sit.push('hurry');
+  if (p.rel >= 0.72) sit.push('big');
+  if (j === 'P') sit.push('perfect');
+  if (G.chain >= 2) sit.push('chain');
+  for (const k of sit) { const f = fresh(k); if (f.length) return f; }
+  const f = fresh('base'); return f.length ? f : SERIF.base;
+}
+function trySerif(p, j) {
+  G.serifSince++;
+  if (G.serif || G.serifCool > 0) return;
+  if (fxR() >= SERIF_CFG.odds[Math.min(G.serifSince, SERIF_CFG.odds.length) - 1]) return;
+  const pool = serifPool(p, j), s = pool[Math.floor(fxR() * pool.length)];
+  G.serifRecent.push(s); while (G.serifRecent.length > Math.min(SERIF_CFG.recent, SERIF.base.length - 1)) G.serifRecent.shift();
+  G.serifSince = 0; $('serifText').textContent = s;
+  const el = $('serif');
+  G.serif = { s, t: 0, ax: toSX(p.x), ay: toSY(p.y) - p.r * G.z - 2, w: el.offsetWidth / S + 2, h: el.offsetHeight / S + 5, x: null, y: null };
+  const gd = $('guide'); G.serif.gd = null; if (gd.classList.contains('on')) { const r = gd.getBoundingClientRect(), u = UI.getBoundingClientRect(); G.serif.gd = [(r.left - u.left) / S, (r.top - u.top) / S, (r.right - u.left) / S, (r.bottom - u.top) / S]; }
+}
+function serifPlace(q) { // right above the eaten one, stepping aside for every text that is on the screen now
+  const bad = []; // [x0, y0, x1, y1, weight]
+  for (const tx of G.texts) { const w = textW(tx.s, tx.sc) / 2 + 2, rise = tx.vy < 0 ? tx.vy / 3 : 0; bad.push([tx.x - w, tx.y + rise - 2, tx.x + w, tx.y + 7 * tx.sc + 2, 12]); }
+  if (G.combo >= 2) { const w = textW(G.combo + ' COMBO', G.combo >= 20 ? 2 : 1) / 2 + 3; bad.push([W / 2 - w, 33, W / 2 + w, 56, 12]); }
+  if (G.scaleBanner > 0) bad.push([W / 2 - 84, H * 0.3 - 3, W / 2 + 84, H * 0.3 + 43, 12]);
+  if (q.gd) bad.push(q.gd.concat(12));
+  const R = G.rd * G.z, hx = toSX(G.x), hy = toSY(G.y); bad.push([hx - R, hy - R * 1.1, hx + R, hy + R * 0.8, 3]);
+  let best = null, bs = 1e9; const lo = q.w / 2 + 3, hi = W - q.w / 2 - 3;
+  for (let dy = -84; dy <= 48; dy += 4) for (let k = -5; k <= 5; k++) {
+    const x = clamp(q.ax + k * 18, lo, hi), y = clamp(q.ay + dy, 34 + q.h, H - 44); // y = bottom edge incl. tail
+    let c = Math.abs(x - q.ax) * 0.7 + Math.abs(y - q.ay) * (dy > 0 ? 2 : 1);
+    for (const b of bad) { const ox = Math.min(x + q.w / 2, b[2]) - Math.max(x - q.w / 2, b[0]), oy = Math.min(y, b[3]) - Math.max(y - q.h, b[1]); if (ox > 0 && oy > 0) c += (b[4] > 5 ? 170 : 40) + ox * oy * 0.1 * b[4]; }
+    if (q.x != null) c += Math.hypot(x - q.gx, y - q.gy) * 0.35;
+    if (c < bs) { bs = c; best = [x, y]; }
+  }
+  return best;
+}
+function updateSerif(dt) {
+  G.serifCool = Math.max(0, G.serifCool - dt);
+  const q = G.serif, el = $('serif'); if (!q) return;
+  q.t += dt;
+  if (q.t >= SERIF_CFG.show) { G.serif = null; G.serifCool = SERIF_CFG.cool; el.style.visibility = 'hidden'; return; }
+  const b = serifPlace(q);
+  if (q.x == null) { q.x = b[0]; q.y = b[1]; } q.gx = b[0]; q.gy = b[1];
+  const k = 1 - Math.exp(-30 * dt); q.x += (b[0] - q.x) * k; q.y += (b[1] - q.y) * k;
+  const pop = q.t < 0.18 ? 1 + 0.16 * Math.sin(q.t / 0.18 * Math.PI) * (1 - q.t / 0.18) - 0.35 * Math.max(0, 1 - q.t / 0.06) : 1, wob = Math.sin(q.t * 17) * 0.05 * Math.exp(-q.t * 5);
+  const left = Math.round(q.x - q.w / 2 + 1) * S, top = Math.round(q.y - q.h + 1) * S;
+  el.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + (pop + wob).toFixed(3) + ',' + (pop - wob).toFixed(3) + ')';
+  el.style.opacity = q.t > SERIF_CFG.show - 0.18 ? ((SERIF_CFG.show - q.t) / 0.18).toFixed(2) : 1; el.style.visibility = 'visible';
+  $('serifTail').style.left = Math.round(clamp(q.ax - (q.x - q.w / 2 + 1) - 1.5, 3, q.w - 8)) * S + 'px';
 }
 function scaleUp() {
   G.form++; G.zt = ZB / Math.pow(ZOOM_STEP, G.form);
@@ -1756,8 +1985,8 @@ function updatePrey(dt) {
         else if (p.near && !p.nearDone && !p.bonked && d > (pr + p.r) * 1.55) { p.nearDone = true; nearMiss(p); }
       }
     } else if (p.state === 'grab') { p.ph += dt * 20; }
-    else if (p.state === 'stretch') { const m = mouthW(), k = clamp(p.t / 0.16, 0, 1); p.x = lerp(p.sx0, m.x, k * k); p.y = lerp(p.sy0, m.y, k * k); if (p.t >= 0.16) swallow(p); }
-    else if (p.state === 'inside') { if (p.t >= 0.95) { p.state = 'dead'; G.prey.splice(i, 1); } }
+    else if (p.state === 'stretch') { p.et += dt; if (p.t >= p.sd) snapShut(p); if (!p.grown && p.et >= GROW_AT) swallow(p); }
+    else if (p.state === 'inside') { if (!p.grown) { p.et += dt; if (p.et >= GROW_AT) swallow(p); } if (p.t >= 0.95) { p.state = 'dead'; G.prey.splice(i, 1); } }
   }
 }
 
@@ -1815,17 +2044,18 @@ function updateGame(dt) {
   G.sx = (1 + stv * (ddx * ddx - 0.55 * ddy * ddy)) * (1 + G.sq + br); G.sy = (1 + stv * (ddy * ddy - 0.55 * ddx * ddx)) * (1 - G.sq - br);
   G.ripI *= Math.exp(-2.6 * sdt); G.rip = Math.max(0.22 + stv * 1.6, G.ripI);
   G.rdv += ((G.r - G.rd) * 130 - G.rdv * 9) * sdt; G.rd += G.rdv * sdt;
-  G.mouth = Math.max(0, G.mouth - sdt * 3.2);
   G.invul = Math.max(0, G.invul - sdt);
   G.lx = lerp(G.lx, clamp(G.vx * G.z / 120, -1, 1), 0.2); G.ly = lerp(G.ly, clamp(G.vy * G.z / 120, -1, 1), 0.2);
   G.blinkT -= dt; if (G.blinkT <= 0) { G.blink = 0.12; G.blinkT = rnd(2, 4.5); } G.blink = Math.max(0, G.blink - dt);
   updatePrey(sdt);
   updateTents(sdt);
+  updateBite(dt, sdt); updateSerif(dt);
+  { const a = clamp(G.t / 0.18, 0, 1) * (G.phase === 'count' || G.t < 2.1 ? 1 : 0); if (a !== G.sbA) { G.sbA = a; $('stBanner').style.transition = a ? 'none' : 'opacity .45s'; $('stBanner').style.opacity = a; } }
   // trail of stardust grows with the form
   const ps = pScreen(), rate = [0, 5, 12, 20, 38][G.form] + (G.ch.tail ? 14 : 0) + vs * 0.04;
   G.trailT += sdt * rate; while (G.trailT >= 1) { G.trailT -= 1; addPart({ k: 'trail', x: ps.x + rnd(-1, 1) * G.rd * G.z * 0.6, y: ps.y + rnd(-0.2, 0.6) * G.rd * G.z, vx: -G.vx * G.z * 0.15 + rnd(-6, 6), vy: -G.vy * G.z * 0.15 + rnd(-4, 8), life: rnd(0.4, 0.9), max: 0.9, c: pick(G.form >= 4 ? ['#ffffff', '#ff8de6', '#5ff6ff', '#ffe27a'] : G.form === 2 ? ['#ffe680', '#ffaa44', '#ffffff'] : ['#5ff6ff', '#bff8ff', '#ff8de6']) }); }
   // particles & rings
-  for (let i = G.parts.length - 1; i >= 0; i--) { const p = G.parts[i]; p.life -= sdt; if (p.life <= 0) { G.parts.splice(i, 1); continue; } p.x += p.vx * sdt; p.y += p.vy * sdt; if (p.k === 'drop') p.vy += 160 * sdt; else { p.vx *= Math.exp(-2.5 * sdt); p.vy *= Math.exp(-2.5 * sdt); } }
+  for (let i = G.parts.length - 1; i >= 0; i--) { const p = G.parts[i]; p.life -= sdt; if (p.life <= 0) { G.parts.splice(i, 1); continue; } if (p.k === 'suck') { const m = mouthS(), k = 1 - p.life / p.max, e = k * k, hx = toSX(G.x), hy = toSY(G.y), ox = hx + p.x0 - m.x, oy = hy + p.y0 - m.y, w = p.cv * Math.sin(Math.PI * k); p.px = p.x || m.x + ox; p.py = p.y || m.y + oy; p.x = m.x + ox * (1 - e) - oy * w * (1 - e); p.y = m.y + oy * (1 - e) + ox * w * (1 - e); continue; } p.x += p.vx * sdt; p.y += p.vy * sdt; if (p.k === 'drop') p.vy += 160 * sdt; else { p.vx *= Math.exp(-2.5 * sdt); p.vy *= Math.exp(-2.5 * sdt); } }
   for (let i = G.rings.length - 1; i >= 0; i--) { const r = G.rings[i]; r.life -= dt; r.r += r.vr * dt; r.vr *= Math.exp(-1.5 * dt); if (r.life <= 0) G.rings.splice(i, 1); }
   updateTut(dt);
 }
@@ -1839,38 +2069,39 @@ function drawGame(dt) {
   // rings behind
   for (const r of G.rings) { g.globalAlpha = clamp(r.life / r.max, 0, 1); ringPx(g, r.x, r.y, r.r, r.c, r.th, r.wob, t); } g.globalAlpha = 1;
   // prey
-  for (const p of G.prey) { if (p.state === 'live' || p.state === 'grab') drawPrey(g, toSX(p.x), toSY(p.y), p.r * z, p, t); }
+  for (const p of G.prey) { if ((p.state === 'live' || p.state === 'grab') && p.pull > 0.05) drawNeck(p); if (p.state === 'live' || p.state === 'grab') drawPrey(g, toSX(p.x), toSY(p.y), p.r * z, p, t); }
   // trail particles
   for (const p of G.parts) if (p.k === 'trail') { g.globalAlpha = clamp(p.life / p.max, 0, 1); g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } g.globalAlpha = 1;
-  const ps = pScreen(), R = G.rd * z;
-  // aura / glow (stronger every form)
-  const aA = [0.07, 0.1, 0.17, 0.22, 0.34][G.form], aC = ['#5ff6ff', '#8ff3ff', '#ffc85a', '#c78bff', '#ffffff'][G.form];
+  const ps = pScreen(), R = G.rd * z * (1 + G.pf);
+  // aura / glow (stronger every form, and it swells when the next form is close)
+  const nk = G.near, nb = nk * (0.75 + 0.25 * Math.sin(t * 9)), aA = [0.07, 0.1, 0.17, 0.22, 0.34][G.form] + nb * 0.14, aC = ['#5ff6ff', '#8ff3ff', '#ffc85a', '#c78bff', '#ffffff'][G.form];
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = aA * (0.8 + 0.2 * Math.sin(t * 5)); fcirc(g, ps.x, ps.y - R * 0.1, R * (1.35 + G.form * 0.12), aC);
+  g.globalAlpha = aA * (0.8 + 0.2 * Math.sin(t * 5)); fcirc(g, ps.x, ps.y - R * 0.1, R * (1.35 + G.form * 0.12 + nb * 0.12), aC);
   g.globalAlpha = aA * 0.7; fcirc(g, ps.x, ps.y - R * 0.1, R * (1.7 + G.form * 0.2), G.form >= 4 ? '#ff8de6' : aC);
   if (G.form >= 3) { g.globalAlpha = aA * 0.5; fcirc(g, ps.x, ps.y - R * 0.1, R * (2.2 + G.form * 0.25), '#5ff6ff'); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  // digesting prey (visible through the semi transparent body)
+  // digesting prey (visible through the semi transparent body): rolls between the cheeks while chewing, then sinks with the gulp
+  const lumps = [];
   for (const p of G.prey) if (p.state === 'inside') {
-    const k = clamp(p.t / 0.95, 0, 1), rr = Math.max(1, Math.min(p.r * z, R * 0.42) * (1 - k * 0.85));
-    const ix = ps.x + p.ix * R * k, iy = ps.y + R * lerp(0.3, 0.52, Math.sqrt(k));
-    g.globalAlpha = 0.95 * (1 - k); fcirc(g, ix, iy, rr, mix(p.c[0], '#ffffff', k * 0.6)); g.globalAlpha = 1;
+    const k = clamp(p.t / 0.95, 0, 1), cw = clamp(p.t / p.ce, 0, 1), sk = clamp((p.t - p.ce) / (0.95 - p.ce), 0, 1), gk = clamp((p.t - p.ce) / p.gd, 0, 1);
+    const rr = Math.max(1, Math.min(p.r * z, R * 0.42) * (1 - cw * 0.18) * (1 - sk * 0.82));
+    const cheek = p === G.bite ? G.ck * 2.1 : p.ix * 1.4, ix = R * lerp(cheek, p.ix, gk), iy = R * lerp(0.14, 0.54, gk * gk * (3 - 2 * gk)) * (gk > 0 ? 1 : 1 + 0.2 * Math.sin(p.t * 30));
+    const col = mix(p.c[0], '#ffffff', k * 0.6);
+    g.globalAlpha = 0.95 * (1 - sk); fcirc(g, ps.x + ix, ps.y + iy, rr, col); g.globalAlpha = 1;
+    if (lumps.length < 4) lumps.push({ x: ix, y: iy, r: rr + 0.5, c: col, a: 0.62 * (1 - sk) });
   }
   // tentacles behind body
   drawTents(t);
   const blinkInv = G.invul > 0 && Math.floor(t * 20) % 2 === 0;
-  if (!blinkInv) drawSlimeFull(g, G.ch, ps.x, ps.y, R, { t, sx: G.sx, sy: G.sy, rip: G.rip, mouth: G.mouth, form: G.form, alpha: 0.86, blink: G.blink > 0, lx: G.lx, ly: G.ly });
-  // being swallowed : stretched thin into the mouth
-  for (const p of G.prey) if (p.state === 'stretch') {
-    const k = clamp(p.t / 0.16, 0, 1), mx = ps.x, my = ps.y + R * 0.3, tx = toSX(p.x), ty = toSY(p.y);
-    const n = 7; for (let i = 0; i <= n; i++) { const f = i / n, x = lerp(tx, mx, f), y = lerp(ty, my, f), rr = Math.max(1, lerp(p.r * z * (1 - k * 0.6), Math.min(p.r * z, R * 0.25) * 0.5, f)); fcirc(g, x, y, rr + 1, '#120c30'); }
-    for (let i = 0; i <= n; i++) { const f = i / n, x = lerp(tx, mx, f), y = lerp(ty, my, f), rr = Math.max(0.5, lerp(p.r * z * (1 - k * 0.6), Math.min(p.r * z, R * 0.25) * 0.5, f)); fcirc(g, x, y, rr, f > 0.5 ? p.c[1] : p.c[0]); }
-  }
+  if (!blinkInv) drawSlimeFull(g, G.ch, ps.x, ps.y, R, { t, sx: G.sx, sy: G.sy, rip: G.rip, mouth: G.mouth, form: G.form, alpha: 0.86, blink: G.blink > 0, lx: G.lx, ly: G.ly, ck: G.ck, gp: G.gp, gy: G.gy, ln: G.ln, mdx: G.mdx, mdy: G.mdy, near: nk, mt: G.mt, lumps });
+  // being swallowed : the front is sucked in first, the rest is pulled after it like warm mochi
+  for (const p of G.prey) if (p.state === 'stretch') drawSucked(p, R, t);
   // particles
   for (const p of G.parts) {
     if (p.k === 'trail') continue; g.globalAlpha = clamp(p.life / p.max * 1.4, 0, 1); g.fillStyle = p.c;
     const x = Math.round(p.x), y = Math.round(p.y);
     if (p.k === 'dust') { if (p.life / p.max > 0.5) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } else g.fillRect(x, y, 1, 1); }
+    else if (p.k === 'suck') { g.fillRect(x, y, 1, 1); g.globalAlpha *= 0.55; g.fillRect(Math.round(lerp(p.x, p.px, 0.8)), Math.round(lerp(p.y, p.py, 0.8)), 1, 1); }
     else { if (p.r) fcirc(g, x, y, 1, p.c); else g.fillRect(x, y, 1, 1); }
   }
   g.globalAlpha = 1;
@@ -1887,6 +2118,22 @@ function drawGame(dt) {
   drawHUD(t);
   if (G.scaleBanner > 0) { const k = G.scaleBanner; g.globalAlpha = clamp(k, 0, 1); tubeText(g, 'SCALE UP!', W / 2, H * 0.3, '#ffd76a', '#fff6d8', 3, 1, '#4a1a5a', '#ffd76a'); otext(g, FORMS[G.form].en, W / 2, H * 0.3 + 26, '#3ff0ff', 2, 1, '#050818'); g.globalAlpha = 1; }
   if (G.flash > 0) { g.globalAlpha = Math.min(0.85, G.flash); g.fillStyle = G.flashCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+}
+function drawNeck(p) { // soft food already leans toward the mouth before it is caught
+  const x = toSX(p.x), y = toSY(p.y), r = p.r * G.z, m = mouthS(), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy) || 1; if (r < 2.2) return;
+  const L = Math.min(d, r * (0.8 + 0.75 * p.pull * p.pull)), col = p.c[0];
+  for (let pass = 0; pass < 2; pass++) for (let i = 1; i <= 5; i++) { const f = i / 5; fcirc(g, x + dx / d * L * f, y + dy / d * L * f, Math.max(0.6, r * lerp(0.8, 0.28, Math.sqrt(f))) + (pass ? 0 : 1), pass ? col : '#120c30'); }
+}
+function drawSucked(p, R, t) {
+  const z = G.z, k = clamp(p.t / p.sd, 0, 1), m = mouthS(), x0 = toSX(p.sx0), y0 = toSY(p.sy0), r0 = p.r * z;
+  const hk = Math.max(0.35, 1 - Math.pow(1 - k, 2.2)), tk = Math.pow(k, 3.4);          // head rushes ahead, tail follows and accelerates
+  const hx = lerp(x0, m.x, hk), hy = lerp(y0, m.y, hk), tx = lerp(x0, m.x, tk), ty = lerp(y0, m.y, tk), dx = hx - tx, dy = hy - ty, L = Math.hypot(dx, dy), d = L || 1;
+  const thin = Math.sqrt(r0 / (r0 + L * 1.15)), rt = Math.max(1, r0 * thin * (1 - 0.66 * Math.pow(k, 1.4))), rh = Math.max(0.8, Math.min(r0, R * 0.36) * (0.5 - 0.34 * k)), n = 12;
+  const at = f => { const w = Math.sin(f * Math.PI) * Math.sin(t * 34 + f * 5) * Math.min(1.6, L * 0.07); return [tx + dx * f - dy / d * w, ty + dy * f + dx / d * w, Math.max(0.6, lerp(rt, rh, Math.pow(f, 0.5)) * (1 - 0.24 * Math.sin(Math.PI * f)))]; };
+  for (let i = 0; i <= n; i++) { const a = at(i / n); fcirc(g, a[0], a[1], a[2] + 1, '#120c30'); }
+  for (let i = 0; i <= n; i++) { const a = at(i / n); fcirc(g, a[0], a[1], a[2], p.c[0]); }
+  for (let i = 3; i <= n; i++) { const a = at(i / n); if (a[2] >= 2) { g.fillStyle = p.c[1]; g.fillRect(Math.round(a[0] - a[2] * 0.5), Math.round(a[1] + a[2] * 0.62), Math.round(a[2]), 1); } }
+  if (rt >= 2.5) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(tx - rt * 0.45), Math.round(ty - rt * 0.55), Math.max(1, Math.round(rt * 0.25)), 1); const e = Math.max(1, Math.round(rt * 0.34)); g.fillStyle = '#140c30'; const eh = rt >= 5 ? 2 : 1; g.fillRect(Math.round(tx) - e, Math.round(ty - rt * 0.1), 1, eh); g.fillRect(Math.round(tx) + e, Math.round(ty - rt * 0.1), 1, eh); }
 }
 function drawTents(t) {
   const z = G.z, ps = pScreen(), R = G.rd * z;
@@ -1974,7 +2221,7 @@ function pauseGame(on) {
     ptrs.clear(); G.drag = null;
   }
 }
-function quitGame() { if (CLK.pauseAt) { CLK.off += performance.now() - CLK.pauseAt; CLK.pauseAt = 0; } if (AU.ctx && AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) { } } G.on = false; G.paused = false; seqStop(); ptrs.clear(); }
+function quitGame() { if (CLK.pauseAt) { CLK.off += performance.now() - CLK.pauseAt; CLK.pauseAt = 0; } if (AU.ctx && AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) { } } G.on = false; G.paused = false; G.serif = null; $('serif').style.visibility = 'hidden'; seqStop(); ptrs.clear(); }
 let LAST = null;
 function endGame() {
   const st = G.st;
@@ -1998,6 +2245,7 @@ function endGame() {
   if (total > prevBestD) BD[dk] = total;
   RD[dk] = betterRank(prevRankD, rank);
   const h = (SV.hist[st.n] || []).concat([{ s: total, d: todayStr(), c: G.ch.id, r: rank, df: dk }]); h.sort((a, b) => b.s - a.s); SV.hist[st.n] = h.slice(0, 5);
+  if (clear) (SV.clearD[st.n] || (SV.clearD[st.n] = {}))[dk] = 1;
   if (clear && st.n < 6) SV.unlocked = Math.max(SV.unlocked, st.n + 1);
   // experience -> level road
   const xpGain = Math.floor(total / 40) + (clear ? 20 : 0) + ({ S: 40, A: 25, B: 10 }[rank] || 0);
@@ -2007,7 +2255,8 @@ function endGame() {
   LAST = { st, score: total, total, base, bAcc, bNoMiss, bFC, prate, noMiss, fullCombo, bonks: G.bonks, breaks: G.breaks, risky: G.risky, nearN: G.nears, df: G.df,
     rank, clear, dust, giftDust, dailyNow, prevBest, prevBestD, newBest: total > prevBest, newBestD: total > prevBestD, rankUp: RANK_ORDER.indexOf(rank) < (prevRankD ? RANK_ORDER.indexOf(prevRankD) : 9),
     unlockedNew: SV.unlocked > prevUnlocked, form: G.form, maxCombo: G.maxCombo, perfects: G.perfects, eats: G.eats, ch: G.ch, song: G.song, nears: G.nears, bgi: G.bgi,
-    xpGain, xp0, lv0, lv1, gifts, nextR: nextRankOf(st, total) };
+    xpGain, xp0, lv0, lv1, gifts, nextR: nextRankOf(st, total),
+    goalK: clamp(Math.log(G.r / R0) / Math.log(Math.pow(ZOOM_STEP, st.goal)), 0, 1) };
   showResult();
 }
 
@@ -2070,6 +2319,8 @@ const ACT = {
   btnRetry() { const n = G.st.n; quitGame(); auUnlock(); SFX.ok(); gameStart(n); },
   btnQuit() { quitGame(); SFX.back(); showScreen('scrTitle'); },
   btnRetry2() { auUnlock(); SFX.ok(); gameStart(LAST ? LAST.st.n : 1); },
+  btnNext() { if (!LAST || !LAST.clear || LAST.st.n >= STAGES.length) return; auUnlock(); SFX.ok(); gameStart(LAST.st.n + 1); }, // same slyme, same difficulty, straight on
+  btnToStage() { SFX.back(); showScreen('scrStage'); },
   btnToTitle() { SFX.back(); showScreen('scrTitle'); },
   btnSaveImg() { SFX.ui(); saveCard(); },
   btnShare() { SFX.ui(); shareCard(); },
@@ -2268,10 +2519,17 @@ function showResult() {
   const r = LAST;
   showScreen('scrResult');
   RS.shown = -1;
-  $('resMsg').innerHTML = (r.clear ? '<span class="en">GOAL CLEAR!</span><small>もくひょう たっせい！</small>' : '<span class="en">ALMOST THERE</span><small>もくひょうの ' + FORMS[r.st.goal].jp + ' まで あと すこし</small>')
-    + (r.unlockedNew ? '<small style="color:#7dffb0">NEW STAGE ・ ST' + (r.st.n + 1) + ' が あそべるように なったよ！</small>' : '')
+  const hasNext = r.clear && r.st.n < STAGES.length, allClear = r.clear && !hasNext;
+  $('resMsg').innerHTML = (allClear ? allClearHTML(r) : r.clear ? '<span class="en">GOAL CLEAR!</span><small>もくひょう たっせい！</small>'
+    : '<span class="en">ALMOST THERE</span><small>もくひょうの ' + FORMS[r.st.goal].jp + ' まで あと すこし</small><div class="goal-bar">' + bar(r.goalK, 'gold') + '<span>GOAL ' + Math.min(99, Math.floor(r.goalK * 100)) + '%</span></div><small class="goal-tip">' + (r.goalK >= 0.5 ? 'つぎは とどきそう！ もういちど いってみよう' : 'ちいさい スライムから たべて、もういちど いってみよう') + '</small>')
     + (r.newBestD ? '<small class="newbest">NEW BEST!</small><small style="color:#ffd76a">' + r.df.en + ' の じこベスト こうしん！</small>' : '')
     + (r.rankUp && !r.newBestD ? '<small style="color:#ffd76a">RANK UP ・ ' + r.rank + ' ランク はじめて！</small>' : '');
+  fillBars($('resMsg'));
+  // the way on: NEXT STAGE after a clear, RETRY otherwise (and after the last stage)
+  const bn = $('btnNext'), br = $('btnRetry2'); bn.style.display = hasNext ? '' : 'none'; bn.disabled = !hasNext;
+  if (hasNext) bn.innerHTML = '<span class="en">NEXT STAGE ▶ ST' + (r.st.n + 1) + '</span><span class="jp">' + (r.unlockedNew ? 'あたらしい ステージが ひらいたよ！' : 'つぎの ステージへ すすむ') + '</span>';
+  br.className = hasNext ? 'btn small' : 'btn big main pulse'; $('btnToStage').style.display = allClear ? '' : 'none';
+  if (allClear) setTimeout(() => { if (GS.scr === 'scrResult') SFX.fanfare(true); }, 900);
   $('resDiff').innerHTML = 'ST' + r.st.n + ' ・ <span style="color:' + r.df.col + '">' + r.df.en + '</span>';
   $('resScore').textContent = '0';
   // breakdown
@@ -2300,8 +2558,13 @@ function showResult() {
   makeCard(r);
   menuMusic(false);
 }
+function allClearHTML(r) {
+  const rest = DIFF_KEYS.filter(k => k !== r.df.k && !(SV.clearD[STAGES.length] || {})[k]).reverse().map(k => DIFFS[k].en);
+  return '<div class="allclear"><span class="st">★ ★ ★ ★ ★ ★</span><span class="en">ALL STAGES CLEAR!</span><small>' + r.df.en + ' せいは！ さいごの ステージまで たべつくしたよ</small>'
+    + (rest.length ? '<small class="left">' + rest.join(' と ') + ' は まだ のこってるよ</small>' : '<small class="left">EASY も NORMAL も HARD も ぜんぶ せいは！</small>') + '</div>';
+}
 function shareText(r) {
-  return 'SLYME EATS GALAXY VER.4.2\n'
+  return 'SLYME EATS GALAXY VER.4.3\n'
     + 'ST' + r.st.n + ' ' + r.song.name + ' / ' + r.df.en + '\n'
     + 'SCORE ' + fmt(r.total) + ' / RANK ' + r.rank + (r.newBestD ? ' / NEW BEST' : '') + '\n'
     + 'MAX COMBO ' + r.maxCombo + ' / PERFECT ' + Math.round(r.prate * 100) + '%' + (r.fullCombo ? ' / FULL COMBO' : '') + (r.noMiss ? ' / NO MISS' : '') + '\n'
@@ -2328,7 +2591,7 @@ function makeCard(r) {
   x.fillStyle = '#ff3fbf'; x.fillRect(4, 4, cw - 8, 1); x.fillRect(4, ch - 5, cw - 8, 1); x.fillStyle = '#3ff0ff'; x.fillRect(4, 5, 1, ch - 10); x.fillRect(cw - 5, 5, 1, ch - 10);
   for (const [px, py] of [[6, 6], [cw - 8, 6], [6, ch - 8], [cw - 8, ch - 8]]) { x.fillStyle = '#8a9cc8'; x.fillRect(px, py, 2, 2); x.fillStyle = '#ffffff'; x.fillRect(px, py, 1, 1); }
   drawBadge(x, cw, 0.4, true); // badge at top (draws in a 14px band)
-  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.2', cw / 2, 43, '#ffd76a', 1, 1);
+  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.3', cw / 2, 43, '#ffd76a', 1, 1);
   // slime in reached form
   const R = 20; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.18; fcirc(x, cw / 2, 82, R * 1.7, ['#5ff6ff', '#8ff3ff', '#ffc85a', '#c78bff', '#ffffff'][r.form]); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   drawSlimeFull(x, r.ch, cw / 2, 86, R, { t: 1.3, form: r.form, mouth: 0.3 });
@@ -2385,6 +2648,7 @@ function resize() {
   const L = Math.floor((iw - W * S) / 2), T = Math.floor((ih - H * S) / 2);
   cv.style.left = L + 'px'; cv.style.top = T + 'px';
   UI.style.left = L + 'px'; UI.style.top = T + 'px'; UI.style.width = (W * S) + 'px'; UI.style.height = (H * S) + 'px';
+  UI.style.setProperty('--p', S + 'px'); $('serif').style.fontSize = Math.max(11, Math.round(W * S / 29)) + 'px';
   UI.style.fontSize = clamp(Math.round(W * S / 27), 11, 17) + 'px';
   g.imageSmoothingEnabled = false;
   C.badge = sizeCanvas($('cvBadge'), W, 18); C.logo = sizeCanvas($('cvLogo'), W, 60); C.tslime = sizeCanvas($('cvTitleSlime'), W, 46);
