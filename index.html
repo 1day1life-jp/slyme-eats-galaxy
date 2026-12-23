@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#03050f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SLYME EATS GALAXY VER.4.3</title>
+<title>SLYME EATS GALAXY VER.4.4</title>
 <meta name="claude:search" content="A portrait browser game set in a neon-lit space station: drag or reach out with a tentacle to gulp smaller slimes and grow from asteroid to shining galaxy. Eating in time with the generated music plays melody notes and adds instrument layers. Six stages in three difficulties with S to D ranks and a score breakdown, a level road that opens new slymes, skies and a hard mode, five starter characters, a stardust capsule machine, a collection book and local records.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -209,12 +209,52 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 #stBanner b{display:block;font-family:var(--mono);font-weight:800;font-size:1.02em;letter-spacing:.1em;color:#effdff;text-shadow:0 0 8px rgba(63,240,255,.9);white-space:nowrap}
 #stBanner b i{font-style:normal;color:var(--pk);margin-right:.5em;text-shadow:0 0 8px rgba(255,63,191,.9)}
 #stBanner span{display:block;font-weight:700;font-size:.92em;color:#ffe7a8;margin-top:.15em}
-/* speech bubble in game pixels (--p = one dot of the canvas) */
-#serif{position:absolute;left:0;top:0;pointer-events:none;z-index:1;visibility:hidden;white-space:nowrap;font-weight:800;color:#1a1140;background:#f6fbff;line-height:1.2;
- padding:calc(var(--p)*1.5) calc(var(--p)*3);will-change:transform;
- box-shadow:0 calc(var(--p)*-1) 0 #1a1140,0 var(--p) 0 #1a1140,var(--p) 0 0 #1a1140,calc(var(--p)*-1) 0 0 #1a1140}
-#serif i{position:absolute;top:100%;left:0;width:calc(var(--p)*3);height:var(--p);background:#f6fbff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140}
-#serif i::after{content:'';position:absolute;left:var(--p);top:100%;width:var(--p);height:var(--p);background:#f6fbff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140,0 var(--p) 0 #1a1140}
+/* speech bubbles in game pixels (--p = one dot of the canvas) */
+.serif{position:absolute;left:0;top:0;pointer-events:none;z-index:2;visibility:hidden;white-space:nowrap;font-weight:800;color:#120a34;background:#fff;line-height:1.25;letter-spacing:.01em;
+ padding:calc(var(--p)*2.5) calc(var(--p)*4);will-change:transform;
+ box-shadow:0 calc(var(--p)*-1) 0 #1a1140,0 var(--p) 0 #1a1140,var(--p) 0 0 #1a1140,calc(var(--p)*-1) 0 0 #1a1140,0 0 0 calc(var(--p)*2) rgba(255,106,210,.75)}
+.serif i{position:absolute;top:100%;left:0;width:calc(var(--p)*5);height:var(--p);background:#fff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140}
+.serif i::after{content:'';position:absolute;left:var(--p);top:100%;width:calc(var(--p)*3);height:var(--p);background:#fff;box-shadow:calc(var(--p)*-1) 0 0 #1a1140,var(--p) 0 0 #1a1140,0 var(--p) 0 #1a1140}
+/* ---------- v4.4: select screens = fewer words, bigger words (1em = 14px on a 390px wide phone) ---------- */
+#ui.pick::after{background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(0,0,10,.45) 100%)}
+.pick .hdr .en{font-size:1.5em}
+.pick .hdr .jp{font-size:1em;color:#b9c8ee}
+.pick .hdr .step{font-size:.86em}
+.pick .name{font-size:1.45em}
+.pick .grid{grid-template-columns:repeat(3,1fr);gap:.4em}
+.pick .grid .btn{font-size:1em;padding:.3em .1em .4em;gap:.15em}
+.pick .grid .btn span{color:#eaf2ff;font-weight:700}
+.pick .statsline{font-size:1em;min-height:0}
+.chips{display:flex;justify-content:center;gap:.9em;white-space:nowrap}
+.chips span{color:#b9c8ee}.chips b{font-family:var(--mono);color:#fff;margin-left:.3em;font-size:1.1em}
+.pick .seg{flex-wrap:nowrap;gap:.2em}
+.pick .seg .btn{flex:1 1 0;min-width:0;font-size:1.08em;min-height:3.3em;padding:.3em .1em}
+.pick .seg .btn .en{letter-spacing:.05em}
+.pick .seg .btn .jp{font-size:.86em;letter-spacing:0;color:#d5e0fb}
+#bgRow{display:grid;grid-template-columns:1fr 1fr}
+.pick .note{font-size:1em;color:#cfdcfb}
+.pick .hint{font-size:1em}
+.pick .hint:empty,.pick .note:empty{display:none}
+.pick .seg-lbl{font-size:.95em;margin-top:.5em}
+.pick .list{gap:.5em}
+.pick .list .btn{font-size:1em;padding:.75em .9em}
+.pick-nav .btn .jp{font-size:.8em}
+.pick .btn.off{opacity:1;background:#0d132c;box-shadow:0 0 0 1px #2a3560,0 0 0 2px rgba(110,130,180,.35),0 3px 0 2px #04060e}
+.pick .btn.off::before,.pick .btn.off::after{display:none}
+.pick .btn.off .en{color:#8f9dca !important}
+.pick .btn.off .jp{color:#a9b7de}
+.st-card{display:flex;align-items:center;gap:.7em;width:100%}
+.st-l{flex:1;min-width:0}
+.st-nm{font-family:var(--mono);font-weight:800;font-size:1.16em;color:#fff;letter-spacing:.02em;white-space:nowrap;text-shadow:0 0 6px rgba(63,240,255,.7)}
+.st-nm i{font-style:normal;color:var(--cy);margin-right:.55em}
+.st-best{font-family:var(--mono);font-weight:800;font-size:1.7em;color:#ffe7a8;line-height:1.25;margin-top:.12em}
+.st-best small{font-size:.56em;color:#b9c8ee;letter-spacing:.08em;margin-right:.6em}
+.st-rank{flex:none;width:1.65em;height:1.65em;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:800;font-size:2em;border:2px solid currentColor;border-radius:4px;background:rgba(4,6,20,.55)}
+.st-rank.new{font-size:1.1em;width:3em;height:3em}
+.st-wait{display:flex;align-items:baseline;gap:.8em;color:#a9b7de;font-size:1.04em}
+.st-wait b{font-family:var(--mono);color:#8f9dca}
+.st-wait.tell{color:#ffd76a}.st-wait.tell b{color:#ffd76a}
+.pick-nav{flex-direction:row;justify-content:center;margin-top:auto}
 </style>
 </head>
 <body>
@@ -255,25 +295,26 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
  <div class="name" id="charaName"></div>
  <div class="statsline" id="charaStats"></div>
  <div class="grid" id="charaGrid"></div>
- <div class="row"><button class="btn" id="btnCharaBack"><span class="en">BACK</span><span class="jp">もどる</span></button><button class="btn big" id="btnCharaOk"><span class="en">NEXT ▶</span><span class="jp">この こで つぎへ</span></button></div>
+ <div class="res-nav pick-nav"><button class="btn" id="btnCharaBack"><span class="en">BACK</span><span class="jp">もどる</span></button><button class="btn big" id="btnCharaOk"><span class="en">NEXT ▶</span><span class="jp">この こで つぎへ</span></button></div>
 </section>
 
 <section id="scrStage" class="scr">
  <div class="hdr"><span class="step">STEP 2 / 2</span><span class="en">SELECT STAGE</span><span class="jp">ステージを えらぼう</span></div>
- <div class="seg-lbl">DIFFICULTY</div>
  <div class="seg" id="diffRow"></div>
  <div class="note" id="diffNote"></div>
- <div class="seg-lbl">SKY</div>
- <div class="seg" id="bgRow"></div>
  <div class="hint" id="stageHint"></div>
  <div class="list" id="stageList"></div>
- <button class="btn" id="btnStageBack"><span class="en">BACK</span><span class="jp">もどる</span></button>
+ <div class="seg-lbl">SKY</div>
+ <div class="seg" id="bgRow"></div>
+ <div class="hint" id="bgNote"></div>
+ <div class="res-nav pick-nav"><button class="btn" id="btnStageBack"><span class="en">BACK</span><span class="jp">もどる</span></button></div>
 </section>
 
 <section id="scrPlay" class="scr">
  <button class="btn tiny" id="btnPause"><span class="en">II</span></button>
  <div id="stBanner"></div>
- <div id="serif"><span id="serifText"></span><i id="serifTail"></i></div>
+ <div class="serif" id="serif0"><span></span><i></i></div>
+ <div class="serif" id="serif1"><span></span><i></i></div>
  <div class="guide" id="guide"><canvas id="cvHand" class="px"></canvas><div id="guideText"></div></div>
  <div class="panel" id="pausePanel">
   <div class="hdr"><span class="en">PAUSE</span><span class="jp">いちじ ていし</span></div>
@@ -349,7 +390,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 
 'use strict';
 /* ============================================================
-   SLYME EATS GALAXY  VER.4.3  (next-stage road, bite / chew / gulp jelly motion, last words of the eaten)
+   SLYME EATS GALAXY  VER.4.4  (bigger faces, roomier select screens, talkative prey, body leans into the run)
    (C) 2026 GALAXY SLYME FROM HOSHIKUZU STATION
    ============================================================ */
 const $ = id => document.getElementById(id);
@@ -448,9 +489,12 @@ const SERIF = {
   big: ['ひとくちで いくんだ…', 'シェアする量だよ？', '大盛り無料の日？'],              // おおきな えもの
 };
 const SERIF_CFG = {
-  show: 1.15,                             // 出ている秒数
-  cool: 0.3,                              // 消えてから次が出せるまでの秒数
-  odds: [0, 0.35, 0.7, 0.9, 1],          // 前のひとことから n+1 体目に出る確率（ならすと 3〜4体に1回）
+  opening: 5,                             // ステージ開始後、この体数までは かならず しゃべる（同時に出せない分は 順番待ちして出す）
+  slots: 2,                               // 同時に出せる ふきだしの数
+  show: 1.9,                              // 出ている秒数
+  cool: 0.25,                             // ひとつ出てから 次が出せるまでの秒数
+  odds: [0.7, 0.9, 1],                    // 前のひとことから n+1 体目に出る確率
+  second: 0.4,                            // もう1つ出ているときに 上の確率へかける数（しゃべりすぎ防止）
   recent: 24,                             // 直近この本数は抽選から外す（状況別ばかりにならず、base も よく出る）
 };
 
@@ -884,7 +928,7 @@ function songFade(out, sec) { if (!AU.ctx || !AU.songGain) return; const t = AU.
 const cv = $('cv'), g = cv.getContext('2d', { alpha: false });
 let W = 180, H = 320, S = 2;
 function mkCtx(c) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return x; }
-function sizeCanvas(c, w, h) { c.width = w; c.height = h; c.style.width = (w * S) + 'px'; c.style.height = (h * S) + 'px'; const x = mkCtx(c); return x; }
+function sizeCanvas(c, w, h, d) { d = d || S; c.width = w; c.height = h; c.style.width = (w * d) + 'px'; c.style.height = (h * d) + 'px'; const x = mkCtx(c); return x; }
 
 /* circle span cache */
 const SPAN = [];
@@ -977,9 +1021,9 @@ function drawSlime(c, ch, cx, cy, R, o) {
   const ext = form === 2 ? 5 : 2;
   // v4.3 jelly parameters: ck cheek bulge (-left / +right), gp+gy bulge travelling down (gulp), ln lean (the top lags behind), lumps = food seen through the body
   const ck = o.ck || 0, gp = o.gp || 0, gy = o.gy || 0, ln = o.ln || 0, near = o.near || 0, lumps = o.lumps && o.lumps.length ? o.lumps : null;
-  const leanAt = n => ln ? Math.round(ln * (0.78 - n) * Rx) : 0;
+  const leanAt = n => ln ? Math.round(ln * (0.3 - n) * R) : 0, tilt = ln * 0.72, dip = x => tilt ? Math.round(tilt * x) : 0; // two whole-dot shears = a small rotation around the belly
   const sideK = (n, s) => { let k = 1; if (ck) { const q = (n - 0.12) / 0.42, b = Math.exp(-q * q); k += (ck * s > 0 ? Math.abs(ck) : -0.3 * Math.abs(ck)) * b; } if (gp) { const q = (n - gy) / 0.27; k += gp * (Math.exp(-q * q) * 1.1 - 0.3); } return k; };
-  const bx = Math.ceil(Rx * (1.34 + Math.abs(ck) + gp) + Math.abs(ln) * 2.1 * Rx) + ext, top = Math.ceil(Ry * 1.34) + ext, bot = Math.ceil(Ry * 0.82) + 2;
+  const bx = Math.ceil(Rx * (1.34 + Math.abs(ck) + gp) + Math.abs(ln) * 1.65 * R) + ext, dm = Math.ceil(Math.abs(tilt) * bx), top = Math.ceil(Ry * 1.34) + ext + dm, bot = Math.ceil(Ry * 0.82) + 2 + dm;
   const RP = slimeRamp(ch);
   const body = sil ? '#0a0d22' : ch.body, shade = sil ? '#0a0d22' : ch.shade, hi = sil ? '#0a0d22' : ch.hi;
   const neon = ch.line === 'neon';
@@ -989,18 +1033,18 @@ function drawSlime(c, ch, cx, cy, R, o) {
   // soft glow puddle under the slyme (menus)
   if (o.puddle && !sil) { const ga0 = c.globalAlpha; c.globalAlpha = ga0 * 0.28; fellipse(c, cx, cy + Math.round(0.86 * Ry), Rx * 1.25, Math.max(1, Ry * 0.2), '#8a3cff'); c.globalAlpha = ga0 * 0.4; fellipse(c, cx, cy + Math.round(0.86 * Ry), Rx * 0.95, Math.max(1, Ry * 0.12), '#d04aff'); c.globalAlpha = ga0; }
   // ring behind
-  if ((ch.ring || form === 1) && !sil) drawRing(c, cx, cy + Math.round(R * 0.1), R, t, ch.ring ? '#f2d49a' : '#8ff3ff', ch.ring ? '#b8915a' : '#4aa6d6', false);
+  if ((ch.ring || form === 1) && !sil) drawRing(c, cx, cy + Math.round(R * 0.1), R, t, ch.ring ? '#f2d49a' : '#8ff3ff', ch.ring ? '#b8915a' : '#4aa6d6', false, tilt);
   const bodyRuns = [], lineRuns = [], fireRuns = [];
   const k1 = (R + 1) / R, k2 = (R + 2.2) / R, k3 = (R + 4) / R;
   const rimK = 1 + 1.2 / Math.max(4, R);
-  for (let py = -top; py <= bot; py++) {
+  // per-row shape of the jelly (row = position inside the body, before the tilt)
+  const rOff = top + dm + 1, rN = rOff + bot + dm + 2, rWL = new Float32Array(rN), rWR = new Float32Array(rN), rLs = new Int16Array(rN);
+  for (let i = 0; i < rN; i++) { const n = (i - rOff) / Ry, w = 1 + rip * 0.13 * Math.sin(n * 5.5 - t * 15); rWL[i] = Rx * w * sideK(n, -1); rWR[i] = Rx * w * sideK(n, 1); rLs[i] = leanAt(n); }
+  for (let qy = -top; qy <= bot; qy++) {
     let bCol = null, bStart = 0, lCol = null, lStart = 0, fCol = null, fStart = 0;
-    const nyb = py / Ry;
-    const wrow = 1 + rip * 0.13 * Math.sin(nyb * 5.5 - t * 15);
-    const wL = Rx * wrow * sideK(nyb, -1), wR = Rx * wrow * sideK(nyb, 1), lsh = leanAt(nyb);
-    const brow = (py & 3) * 4;
     for (let qx = -bx; qx <= bx + 1; qx++) {
-      const px = qx - lsh; // px: position inside the jelly, qx: position on the screen
+      const py = qy - dip(qx), ri = py + rOff, px = qx - rLs[ri]; // px, py: position inside the jelly, qx, qy: position on the screen
+      const nyb = py / Ry, wL = rWL[ri], wR = rWR[ri], brow = (py & 3) * 4;
       let bc = null, lc = null, fc = null;
       if (qx <= bx) {
         const nx = px / (px < 0 ? wL : wR), ny = nyb;
@@ -1030,10 +1074,10 @@ function drawSlime(c, ch, cx, cy, R, o) {
             // reflected light on the lower right rim
             if (detail && !ch.holo && nx * 0.55 + ny * 0.7 > 0.3 && !slymeIn(nx * rimK, ny * rimK)) col = RP.rim;
             // gloss: big soft highlight upper left + bright core + a small one on the right
-            const gx = (nx + 0.5) / 0.24, gy = (ny + 0.5) / 0.14, gq = gx * gx + gy * gy;
+            const gx = (nx + 0.56) / 0.2, gy = (ny + 0.56) / 0.12, gq = gx * gx + gy * gy;
             if (gq < 1) col = hi;
             else if (detail && gq < 2.6 && BAY[brow + (px & 3)] < (2.6 - gq) / 1.6 - 0.5) col = RP.lite;
-            if (gloss2 && ((nx + 0.56) / 0.09) ** 2 + ((ny + 0.53) / 0.06) ** 2 < 1) col = '#ffffff';
+            if (gloss2 && ((nx + 0.6) / 0.09) ** 2 + ((ny + 0.59) / 0.06) ** 2 < 1) col = '#ffffff';
             if (gloss2 && ((nx - 0.62) / 0.07) ** 2 + ((ny + 0.42) / 0.05) ** 2 < 1) col = '#ffffff';
             if (gloss2 && ((nx + 0.06) / 0.05) ** 2 + ((ny + 1.0) / 0.05) ** 2 < 1) col = RP.lite;
             // stardust sealed in the jelly
@@ -1050,9 +1094,9 @@ function drawSlime(c, ch, cx, cy, R, o) {
           else if (slymeIn(nx / k3, ny / k3) && f > 0.45) fc = '#ff7a3a';
         } else if (neon && !sil && slymeIn(nx / k2, ny / k2)) fc = py < 0 ? '#1d6a8a' : '#7a2a7a';
       }
-      if (bc !== bCol) { if (bCol) bodyRuns.push(cx + bStart, cy + py, qx - bStart, bCol); bCol = bc; bStart = qx; }
-      if (lc !== lCol) { if (lCol) lineRuns.push(cx + lStart, cy + py, qx - lStart, lCol); lCol = lc; lStart = qx; }
-      if (fc !== fCol) { if (fCol) fireRuns.push(cx + fStart, cy + py, qx - fStart, fCol); fCol = fc; fStart = qx; }
+      if (bc !== bCol) { if (bCol) bodyRuns.push(cx + bStart, cy + qy, qx - bStart, bCol); bCol = bc; bStart = qx; }
+      if (lc !== lCol) { if (lCol) lineRuns.push(cx + lStart, cy + qy, qx - lStart, lCol); lCol = lc; lStart = qx; }
+      if (fc !== fCol) { if (fCol) fireRuns.push(cx + fStart, cy + qy, qx - fStart, fCol); fCol = fc; fStart = qx; }
     }
   }
   const ga = c.globalAlpha;
@@ -1063,9 +1107,9 @@ function drawSlime(c, ch, cx, cy, R, o) {
   const outl = neon ? '#5ff6ff' : sil ? '#34406e' : ch.line;
   // little feet (in front, like the master art)
   if (R >= 5) {
-    const frx = Math.max(1.5, 0.2 * Rx), fry = Math.max(1, 0.12 * Ry), fy = cy + Math.round(0.72 * Ry);
+    const frx = Math.max(1.5, 0.2 * Rx), fry = Math.max(1, 0.12 * Ry);
     for (const s of [-1, 1]) {
-      const fx = cx + s * Math.round(0.42 * Rx);
+      const fdx = s * Math.round(0.42 * Rx) + Math.round(leanAt(0.72) * 1.5), fx = cx + fdx, fy = cy + Math.round(0.72 * Ry) + dip(fdx); // feet are left a little behind
       fellipse(c, fx, fy, frx + 1, fry + 1, outl);
       fellipse(c, fx, fy, frx, fry, sil ? body : ch.holo ? hsl2hex(t * 160 + s * 60, 70, 76) : RP.mid);
       if (!sil && fry >= 2) { fellipse(c, fx - Math.round(frx * 0.25), fy - Math.round(fry * 0.35), Math.max(0.6, frx * 0.45), Math.max(0.5, fry * 0.3), RP.lite); }
@@ -1077,53 +1121,59 @@ function drawSlime(c, ch, cx, cy, R, o) {
   const hy = Math.round(R * hyN * sy + Math.sin(t * 4) * 0.6);
   const hx = slymeHW(hyN) * Rx * (1 + rip * 0.13 * Math.sin(hyN * 5.5 - t * 15)) + hr * 0.35;
   for (const s of [-1, 1]) {
-    const x = cx + leanAt(hyN) + s * Math.round(hx * sideK(hyN, s) + Math.max(0, o.mouth || 0) * 0.8), y = cy + hy - (s > 0 ? Math.round(Math.sin(t * 4 + 1) * 0.6) : 0);
+    const hdx = leanAt(hyN) + s * Math.round(hx * sideK(hyN, s) + Math.max(0, o.mouth || 0) * 0.8) - Math.round(ln * R * 0.35), x = cx + hdx, y = cy + hy + dip(hdx) - (s > 0 ? Math.round(Math.sin(t * 4 + 1) * 0.6) : 0);
     fcirc(c, x, y, hr + 1, outl);
     fcirc(c, x, y, hr, ch.holo ? hsl2hex(t * 160 + s * 40, 75, 82) : ch.body);
     if (hr >= 2 && !ch.holo) { c.fillStyle = RP.shade; c.fillRect(x - hr + 1, y + hr - 1, hr * 2 - 1, 1); c.fillStyle = RP.hi; c.fillRect(x - Math.round(hr * 0.5), y - Math.round(hr * 0.5), Math.max(1, Math.round(hr * 0.5)), 1); }
   }
-  // eyes: big dark ovals with a sparkle (rimmed on dark bodies so they stay readable)
-  const blink = o.blink ? 0.15 : 1;
-  const ex = Math.max(2, Math.round(0.31 * Rx)), ey = Math.round(-0.5 * Ry + (o.ly || 0) * R * 0.05);
-  const erx = Math.max(0.6, 0.1 * Rx), ery = Math.max(1, 0.12 * Ry) * blink;
+  // v4.4 face: laid out in whole dots, so eyes and mouth never touch at any size, and squash only half as much as the body
+  const fk = o.face || 1, Fx = R * (1 + (sx - 1) * 0.5), Fy = R * (1 + (sy - 1) * 0.5), mo = o.mouth || 0;
+  const ew = Math.max(1, Math.round(0.25 * Fx * fk)), ehF = Math.max(2, Math.round(0.37 * Fy * fk)), eh = o.blink ? 1 : ehF;
+  const turn = Math.round(ln * R * 0.3), pit = Math.round((o.pt || 0) * R), eIn = Math.max(1, Math.round(0.33 * Fx * fk - ew / 2 + 0.25)); // eIn: dots from the middle to the inner side of an eye
+  const eTop = Math.round(-0.63 * Fy) + pit + Math.round((o.ly || 0) * R * 0.04), eBot = eTop + ehF - 1, elx = leanAt(-0.45) + turn + Math.round((o.lx || 0) * R * 0.05);
   for (const s of [-1, 1]) {
-    const ecx = cx + leanAt(-0.5) + s * ex + Math.round((o.lx || 0) * R * 0.06), ecy = cy + ey;
-    if (RP.dark) fellipse(c, ecx, ecy, erx + 1, ery + 1, RP.hi);
-    fellipse(c, ecx, ecy, erx, ery, '#0b0a1e');
-    if (blink === 1 && ery >= 2.2) { c.fillStyle = '#ffffff'; const gs = Math.max(1, Math.round(erx * 0.45)); c.fillRect(ecx - Math.round(erx * 0.45), ecy - Math.round(ery * 0.5), gs, gs); if (ery >= 4) c.fillRect(ecx + Math.round(erx * 0.35), ecy + Math.round(ery * 0.35), 1, 1); }
+    const dx = elx + (s < 0 ? -eIn - ew + 1 : eIn), X = cx + dx, Y = cy + eTop + dip(dx + ew / 2) + (o.blink ? ehF >> 1 : 0), rnd2 = ew >= 3 && eh >= 4;
+    if (RP.dark) { c.fillStyle = RP.hi; c.fillRect(X - 1, Y, ew + 2, eh); c.fillRect(X, Y - 1, ew, eh + 2); }
+    c.fillStyle = '#0b0a1e';
+    if (rnd2) { c.fillRect(X + 1, Y, ew - 2, eh); c.fillRect(X, Y + 1, ew, eh - 2); } else c.fillRect(X, Y, ew, eh);
+    if (!o.blink && ew >= 2 && eh >= 3) { const gs = Math.max(1, Math.round(ew * 0.42)); c.fillStyle = '#ffffff'; c.fillRect(X + (ew >= 4 ? 1 : 0), Y + 1, gs, gs); if (ew >= 4) c.fillRect(X + ew - 2, Y + eh - 2, 1, 1); }
   }
-  // the grin: wide smile with the galaxy swirl inside
-  const mo = o.mouth || 0;
-  // mouth above 0 opens the grin wider, below 0 closes the lips (same grin, only its depth changes)
-  const gDep = Math.max(1, 0.5 * Ry * (mo >= 0 ? 1 + mo * 0.6 : 1 + Math.max(-1, mo) * 0.88)), gTop = -0.16 * Ry + (mo < 0 ? -mo * 0.17 * Ry : 0);
-  drawGrin(c, cx + leanAt(0.05) + Math.round((o.mdx || 0) * R), cy + Math.round(gTop + (o.mdy || 0) * R), 0.48 * Rx * (1 + mo * 0.12), gDep, o.mt == null ? t : o.mt, ch.line === 'neon' ? '#1a0e3a' : mix(ch.line, '#0a0620', 0.55), (o.mdx || 0) * 1.6, near);
+  // the grin: mouth above 0 opens it wider, below 0 closes the lips
+  const gHw = 0.52 * Fx * fk * (1 + mo * 0.1), gDep = Math.max(1, 0.43 * Fy * fk * (mo >= 0 ? 1 + mo * 0.55 : 1 + Math.max(-1, mo) * 0.88));
+  const mdx = leanAt(0.1) + turn + Math.round((o.mdx || 0) * R), gTop = eBot + (R >= 12 ? 3 : 2) + (gDep >= 6 ? Math.round(gDep * 0.14) : 0) + 1 + (mo < 0 ? Math.round(-mo * 0.1 * Fy) : 0) + Math.max(0, Math.round((o.mdy || 0) * R * 0.6));
+  drawGrin(c, cx + mdx, cy + gTop + dip(mdx), gHw, gDep, o.mt == null ? t : o.mt, ch.line === 'neon' ? '#120a2c' : mix(ch.line, '#0a0620', 0.7), (o.mdx || 0) * 1.6, near, tilt);
   // a twinkle on the tip of the head
-  if (R >= 7) { const tw = Math.sin(t * 3.1); if (tw > -0.3) sparkle(c, cx + leanAt(-1.24) + Math.round(0.14 * Rx), cy - Math.round(1.24 * Ry), Math.max(1, R * (tw > 0.5 ? 0.13 : 0.08)), ch.pat === 'star' ? '#ffd76a' : '#e8fdff'); }
+  if (R >= 7) { const tw = Math.sin(t * 3.1); if (tw > -0.3) { const tdx = leanAt(-1.24) + Math.round(0.14 * Rx); sparkle(c, cx + tdx, cy - Math.round(1.24 * Ry) + dip(tdx), Math.max(1, R * (tw > 0.5 ? 0.13 : 0.08)), ch.pat === 'star' ? '#ffd76a' : '#e8fdff'); } }
 }
 // grin: (cx, top) is the middle of the upper lip, hw half width, dep depth
-function drawGrin(c, cx, top, hw, dep, t, lineCol, sk, near) { // sk: opens deeper on the side of the food, near: brighter swirl
-  if (hw < 2.6) { c.fillStyle = '#120a34'; c.fillRect(cx - 1, top + 1, 3, 1); c.fillStyle = '#ff6ad2'; c.fillRect(cx, top + 1, 1, 1); return; }
+function drawGrin(c, cx, top, hw, dep, t, lineCol, sk, near, tilt) { // sk: opens deeper on the side of the food, near: brighter swirl
+  tilt = tilt || 0; const put = (x, y, col) => { c.fillStyle = col; c.fillRect(cx + x, top + y + Math.round(tilt * x), 1, 1); };
+  if (hw < 2.6) { c.fillStyle = '#120a34'; c.fillRect(cx - 1, top, 3, 2); c.fillStyle = '#ff6ad2'; c.fillRect(cx, top + 1, 1, 1); return; }
+  if (dep < Math.max(1.6, hw * 0.24)) { // lips shut: one clean smiling line instead of a crushed mouth
+    const w = Math.round(hw * 0.8), d = Math.max(1, Math.round(hw * 0.26)), th = hw >= 6 ? 2 : 1;
+    for (let x = -w; x <= w; x++) { const u = x / w, y = Math.round(d * (1 - u * u)); for (let k = 0; k < th; k++) put(x, y + k, lineCol); } return;
+  }
   sk = clamp(sk || 0, -0.35, 0.35); near = near || 0;
-  const H = Math.ceil(dep * (1 + Math.abs(sk))), Wd = Math.ceil(hw), up = Math.ceil(dep * 0.2);
-  const ins = (x, y) => { const u = x / hw; if (u < -1 || u > 1) return false; const v = y / (dep * (1 + sk * u)); return v >= -0.2 * Math.pow(Math.abs(u), 5) && v <= Math.pow(Math.max(0, 1 - u * u), 0.55); };
-  // swirl centre and radius
-  const scy = dep * 0.5, srx = hw * 0.62, sry = dep * 0.42;
+  const big = hw >= 12 && dep >= 7, small = hw < 6.5 || dep < 4.2, lift = dep >= 6 ? 0.18 : 0;
+  const H = Math.ceil(dep * (1 + Math.abs(sk))), Wd = Math.ceil(hw), up = Math.ceil(dep * lift);
+  const ins = (x, y) => { const u = x / hw; if (u < -1 || u > 1) return false; const v = y / (dep * (1 + sk * u)); return v >= -lift * Math.pow(Math.abs(u), 5) && v <= Math.pow(Math.max(0, 1 - u * u), 0.55); };
+  // swirl centre and radius (fewer, thicker arms when the mouth is small, so it reads as a galaxy and not as noise)
+  const scy = dep * 0.5, srx = hw * (big ? 0.62 : 0.68), sry = dep * (big ? 0.42 : 0.46), wind = big ? 1.4 : 0.85;
   for (let y = -up - 1; y <= H + 1; y++) for (let x = -Wd - 1; x <= Wd + 1; x++) {
     if (ins(x, y)) {
       let col = '#0c0628';
       const qx = x / srx, qy = (y - scy) / sry, dd = Math.sqrt(qx * qx + qy * qy);
-      if (dd < 1.05) {
-        const a = Math.atan2(qy, qx) / TAU, v = ((a * 2 + dd * 1.4 - t * 0.7) % 1 + 1) % 1;
-        if (v < 0.38 + near * 0.12) col = dd < 0.26 ? '#fff2fb' : dd < 0.5 ? '#ff8ade' : dd < 0.78 ? '#b45cff' : '#4a6cff';
-        else if (v < 0.5) col = '#3a1f7a';
-        else if (dd < 0.2) col = '#ffd6f5';
+      if (small) { if (dd < 0.45) col = '#ffc4ee'; else if (dd < 0.85) col = '#ff5fc8'; else if (dd < 1.15) col = '#7a45f0'; }
+      else if (dd < 1.05) {
+        const a = Math.atan2(qy, qx) / TAU, v = ((a * 2 + dd * wind - t * 0.7) % 1 + 1) % 1;
+        if (dd < (big ? 0.2 : 0.3)) col = '#ffe6f8';
+        else if (v < (big ? 0.42 : 0.5) + near * 0.12) col = dd < 0.55 ? '#ff7ad8' : dd < 0.8 ? '#b45cff' : '#5a78ff';
         else col = '#1a0e48';
-      } else if (((x * 7 + y * 13 + Math.floor(t * 3)) & 15) === 0) col = (x + y) & 1 ? '#ffffff' : '#ff9ae6';
-      else if (((x * 5 + y * 11) & 31) === 3) col = '#2a1a6a';
-      c.fillStyle = col; c.fillRect(cx + x, top + y, 1, 1);
-    } else if (ins(x + 1, y) || ins(x - 1, y) || ins(x, y + 1) || ins(x, y - 1)) { c.fillStyle = lineCol; c.fillRect(cx + x, top + y, 1, 1); }
+      } else if (big && ((x * 7 + y * 13 + Math.floor(t * 3)) & 31) === 0) col = (x + y) & 1 ? '#ffffff' : '#ff9ae6';
+      put(x, y, col);
+    } else if (ins(x + 1, y) || ins(x - 1, y) || ins(x, y + 1) || ins(x, y - 1)) put(x, y, lineCol);
   }
-  if (hw >= 6 && dep >= hw * 0.42) { sparkle(c, cx - Math.round(hw * 0.58), top + Math.round(dep * 0.16), 1, '#ffd76a'); sparkle(c, cx + Math.round(hw * 0.6), top + Math.round(dep * 0.2), Math.sin(t * 4) > 0 ? 1 : 0, '#ff9ae6'); }
+  if (big) { sparkle(c, cx - Math.round(hw * 0.66), top + Math.round(dep * 0.2) - Math.round(tilt * hw * 0.66), 1, '#ffd76a'); sparkle(c, cx + Math.round(hw * 0.66), top + Math.round(dep * 0.22) + Math.round(tilt * hw * 0.66), Math.sin(t * 4) > 0 ? 1 : 0, '#ff9ae6'); }
 }
 // kept for small icons that still use the old round swirl
 function drawSwirl(c, cx, cy, mr, t) {
@@ -1139,12 +1189,12 @@ function drawSwirl(c, cx, cy, mr, t) {
   c.fillStyle = '#ffffff'; c.fillRect(cx, cy, 1, 1);
 }
 
-function drawRing(c, cx, cy, R, t, c1, c2, front) {
+function drawRing(c, cx, cy, R, t, c1, c2, front, tilt) {
   const rx = R * 1.62, ry = R * 0.36, n = Math.ceil(rx * 7);
   for (let i = 0; i < n; i++) {
     const a = i / n * TAU, sy = Math.sin(a);
     if (front ? sy < 0 : sy >= 0) continue; // back = upper half (sin<0)… front = lower half
-    const x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy - sy * ry * -1);
+    const x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy - sy * ry * -1 + (tilt || 0) * (x - cx));
     c.fillStyle = (i + Math.floor(t * 8)) % 9 === 0 ? '#ffffff' : c1; c.fillRect(x, y, 1, 1);
     c.fillStyle = c2; c.fillRect(x, y + 1, 1, 1);
   }
@@ -1152,7 +1202,7 @@ function drawRing(c, cx, cy, R, t, c1, c2, front) {
 function drawSlimeFull(c, ch, cx, cy, R, o) {
   drawSlime(c, ch, cx, cy, R, o);
   o = o || {};
-  if ((ch.ring || o.form === 1) && !o.sil) drawRing(c, cx, Math.round(cy) + Math.round(R * 0.08), R, o.t || 0, ch.ring ? '#f2d49a' : '#8ff3ff', ch.ring ? '#b8915a' : '#4aa6d6', true);
+  if ((ch.ring || o.form === 1) && !o.sil) drawRing(c, cx, Math.round(cy) + Math.round(R * 0.08), R, o.t || 0, ch.ring ? '#f2d49a' : '#8ff3ff', ch.ring ? '#b8915a' : '#4aa6d6', true, (o.ln || 0) * 0.72);
 }
 
 /* ---- prey slime ---- */
@@ -1183,16 +1233,34 @@ function drawPrey(c, x, y, R, p, t) {
       if (ny > 0.05 && ny < 0.6 && w >= 2) { c.fillStyle = P.rim; c.fillRect(x + w, y + py, 1, 1); }
     }
   }
-  c.fillStyle = '#ffffff'; c.fillRect(x - Math.round(R * 0.45), y - Math.round(R * 0.55), Math.max(1, Math.round(R * 0.22)), 1);
-  if (R >= 7) c.fillRect(x - Math.round(R * 0.52), y - Math.round(R * 0.4), 1, 1);
-  // eyes
-  const ex = Math.max(1, Math.round(R * 0.34)), ey = y - Math.round(R * 0.12);
-  if (R >= 5) {
-    c.fillStyle = '#ffffff'; c.fillRect(x - ex - 1, ey - 1, 2, 3); c.fillRect(x + ex - 1, ey - 1, 2, 3);
-    c.fillStyle = '#140c30'; c.fillRect(x - ex, ey, 1, 2); c.fillRect(x + ex, ey, 1, 2);
-    if (big) { c.fillStyle = '#140c30'; c.fillRect(x - ex - 2, ey - 3, 2, 1); c.fillRect(x - ex, ey - 2, 1, 1); c.fillRect(x + ex + 1, ey - 3, 2, 1); c.fillRect(x + ex, ey - 2, 1, 1); }
-    else { c.fillStyle = '#ff6aa8'; c.fillRect(x - 1, y + Math.round(R * 0.3), 3, 1); }
-  } else { c.fillStyle = '#140c30'; c.fillRect(x - ex, ey, 1, 1); c.fillRect(x + ex, ey, 1, 1); }
+  if (R >= 4) { c.fillStyle = '#ffffff'; c.fillRect(x - Math.round(R * 0.55), y - Math.round(R * 0.74), Math.max(1, Math.round(R * 0.26)), 1); }
+  preyFace(c, x, y, R, Ry, big, p.pull || 0, p.ph, t);
+}
+// v4.4: big eyes and a clear mouth, laid out in whole dots (the body size is untouched)
+function preyFace(c, x, y, R, Ry, big, pull, ph, t) {
+  const K = '#140c30';
+  if (R < 4.2) { // tiny ones: two tall eyes and one mouth dot, always one body dot apart
+    const e = R >= 2.7 ? 2 : 1, h = R >= 3.4 ? 3 : 2, y0 = y - (R >= 3.4 ? 2 : 1); c.fillStyle = K; c.fillRect(x - e, y0, 1, h); c.fillRect(x + e, y0, 1, h);
+    if (R >= 2.7) { c.fillStyle = big ? K : '#c02a6a'; if (big || R >= 3.4) c.fillRect(x - (big ? 1 : 0), y + 1, big ? 3 : 1, 1); else c.fillRect(x, y + 1, 1, 1); } return; }
+  const bot = Math.floor(Ry * 0.8), ew = Math.max(2, Math.round(R * 0.3)), eh = Math.max(3, Math.round(R * 0.5)), ein = Math.max(1, Math.round(R * 0.19)), ey = y - Math.round(Ry * 0.24) - (eh >> 1);
+  const blink = !big && pull < 0.1 && ((t * 0.31 + ph) % 1) < 0.035;
+  for (const s of [-1, 1]) {
+    const X = s < 0 ? x - ein - ew + 1 : x + ein;
+    if (blink) { c.fillStyle = K; c.fillRect(X, ey + (eh >> 1), ew, 1); continue; }
+    c.fillStyle = K; if (ew >= 3 && eh >= 5) { c.fillRect(X + 1, ey, ew - 2, eh); c.fillRect(X, ey + 1, ew, eh - 2); } else c.fillRect(X, ey, ew, eh);
+    c.fillStyle = '#ffffff'; const gs = Math.max(1, Math.round(ew * 0.42));
+    if (big) { // too big to eat: slanted brows and a glare
+      c.fillRect(X + (s < 0 ? Math.max(0, ew - gs - 1) : Math.min(1, ew - gs)), ey + (eh >> 1), gs, gs);
+      c.fillStyle = K; const L = ew + 2, th = R >= 11 ? 2 : 1, rise = Math.max(1, Math.round(R * 0.16)); for (let i = 0; i < L; i++) { const q = i / (L - 1); c.fillRect(s < 0 ? X + ew - i : X - 1 + i, ey - Math.round(q * rise), 1, th); }
+    } else c.fillRect(X + (ew >= 4 ? 1 : 0), ey + (eh >= 5 ? 1 : 0), gs, gs);
+  }
+  const my = ey + eh + 1, room = Math.max(1, y + bot - my), mw = Math.max(1, Math.round(R * (big ? 0.34 : 0.22)));
+  if (big) { c.fillStyle = K; const yy = Math.min(my + (R >= 9 ? 1 : 0), y + bot - 2), th = R >= 11 ? 2 : 1; for (let i = -mw; i <= mw; i++) c.fillRect(x + i, yy + Math.round((i / mw) * (i / mw) * R * 0.14), 1, th); return; }
+  const mh = Math.min(room, Math.max(R < 6 ? 1 : 2, Math.round(R * (0.22 + 0.18 * pull)))); // the mouth opens in surprise when the hero is about to eat it
+  if (mh === 1) { c.fillStyle = '#c02a6a'; c.fillRect(x - (R >= 5 ? 1 : 0), my, R >= 5 ? 3 : 1, 1); return; }
+  const iw = Math.max(0, mw - 1);
+  c.fillStyle = K; c.fillRect(x - mw, my, mw * 2 + 1, mh - 1); { const lw = mh > 2 ? iw : mw; c.fillRect(x - lw, my + mh - 1, lw * 2 + 1, 1); }
+  c.fillStyle = '#ff5f9c'; const th = mh >= 5 ? 2 : 1; c.fillRect(x - iw, my + mh - (mh > 2 ? 1 : 0) - th, iw * 2 + 1, th);
 }
 
 /* ---- background (deep space, tileable nebula) ---- */
@@ -1519,9 +1587,9 @@ function drawLogo(c, w, t) {
     const yy = 21 + Math.round(Math.sin(t * 4 + i * 0.8) * 1.2);
     tubeText(c, s[i], x + i * 18, yy, (Math.floor(t * 6) + i) % 12 === 0 ? '#bffaff' : '#3ff0ff', '#effeff', 3, 0, '#5a127a', '#3ff0ff');
   }
-  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.3', 1) + 4;
+  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.4', 1) + 4;
   c.fillStyle = '#ffd76a'; c.fillRect(vx - vw, 47, vw, 9); c.fillStyle = '#1a1030'; c.fillRect(vx - vw + 1, 48, vw - 2, 7);
-  ptext(c, 'VER.4.3', vx - 2, 48, '#ffd76a', 1, 2);
+  ptext(c, 'VER.4.4', vx - 2, 48, '#ffd76a', 1, 2);
   // neon underline
   const ux = Math.round(w / 2 - textW(s, 3) / 2);
   const ul = textW(s, 3) - vw - 4; c.fillStyle = '#ff3fbf'; c.fillRect(ux, 51, ul, 1); c.fillStyle = '#ffffff'; const hx = Math.floor(t * 40) % (ul + 20) - 10; if (hx >= 0 && hx < ul - 3) c.fillRect(ux + hx, 51, 3, 1);
@@ -1617,9 +1685,9 @@ function gameStart(n) {
     spawnT: 0, lastBeatIdx: -1, beatPulse: 0, finT: 0, rushShown: false, lastSec: 99,
     tut: SV.tut ? -1 : 0, tutT: 0, dragTime: 0, trailT: 0, lateK: 0, shake: 0, perfQ: 1, slowFrames: 0, scaleBanner: 0, sx: 1, sy: 1, drag: null,
     bite: null, tempo: 1, mdx: 0, mdy: 0, ck: 0, gp: 0, gy: 0, ln: 0, lnv: 0, pf: 0, pfv: 0, near: 0, mt: 0, suckT: 0, antK: 0,
-    serif: null, serifCool: 0, serifSince: 0, serifRecent: G.serifRecent || [],
+    serifs: [null, null], serifOwe: [], serifCool: 0, serifSince: 0, tl: 0, pt: 0, ptv: 0, hdx: 0, hdy: 0, turnT: 0, serifRecent: G.serifRecent || [],
   });
-  $('serif').style.visibility = 'hidden';
+  hideSerifs();
   ptrs.clear();
   const bgi = bgPal(st.song); if (BG.song !== bgi) buildBG(bgi); G.bgi = bgi;
   menuMusic(false); seqStop();
@@ -1758,7 +1826,7 @@ function snapShut(p) { // PAKU: the food has reached the mouth
   p.state = 'inside'; p.t = 0; G.bite = p; p.chewI = -1;
   p.hold = Math.max(0.05, 0.085 / G.tempo); p.chews = p.rel >= 0.58 ? 3 : 2; p.cd = Math.max(0.085, 0.13 / G.tempo);
   p.ce = p.hold + p.chews * p.cd; p.gd = Math.max(0.2, 0.3 / G.tempo);
-  G.sqv += 7; G.ripI = 1;
+  G.sqv += 7; G.ripI = 1; G.lnv += clamp(G.mdx / 0.17, -1, 1) * 1.5; G.ptv += clamp(G.mdy / 0.12, -1, 1) * 0.5; // the whole body lunges with the bite
   const m = mouthS(), R = G.rd * G.z; for (const s of [-1, 1]) for (let i = 0; i < 2; i++) addPart({ k: 'drop', x: m.x + s * R * 0.42, y: m.y, vx: s * fxRnd(18, 46), vy: fxRnd(-38, -10), life: 0.32, max: 0.36, c: i ? '#ffffff' : p.c[0], r: 0 });
 }
 function updateBite(dt, sdt) {
@@ -1812,8 +1880,17 @@ function updateBite(dt, sdt) {
   // 3) air flowing into the open mouth while a tentacle brings the food / food is about to arrive
   if (urgent >= 1 && G.antK > 0.5) { G.suckT += dt * 34; while (G.suckT >= 1) { G.suckT -= 1; suckPart(Math.atan2(dy, dx), R, fxR() < 0.35 ? col : '#dffbff'); } }
   // 4) jelly: the top of the body lags behind and keeps wobbling after a stop; every meal puffs it up
-  const lt = clamp(-G.vx * G.z / 240, -1, 1) * 0.13 + G.mdx * 0.35;
-  G.lnv += ((lt - G.ln) * 150 - 4.6 * G.lnv) * sdt; G.ln = clamp(G.ln + G.lnv * sdt, -0.22, 0.22);
+  // v4.4: the body leans INTO the run (faster = deeper), dives a little more at the food, and the spring swings past upright after a turn
+  const lt = clamp(G.vx * G.z / 190, -1, 1) * 0.23 + G.mdx * 0.35 + dx * G.antK * 0.07, pt = clamp(G.vy * G.z / 190, -1, 1) * 0.08 + dy * G.antK * 0.03;
+  const sv = Math.hypot(G.vx, G.vy), ux = sv ? G.vx / sv : 0, uy = sv ? G.vy / sv : 0; G.turnT = Math.max(0, G.turnT - sdt);
+  if (sv * G.z > 45) {
+    if (ux * G.hdx + uy * G.hdy < 0.25 && G.hdx * G.hdx + G.hdy * G.hdy > 0.5 && G.turnT <= 0) { // sharp turn: the jelly is thrown the old way first, then whips over
+      const f = clamp(sv * G.z / 190, 0.4, 1); G.lnv += G.hdx * 1.3 * f; G.ptv += G.hdy * 0.5 * f; G.sqv += (Math.abs(ux) > Math.abs(uy) ? -1 : 1) * 3.2 * f; G.ripI = Math.max(G.ripI, 0.55 + 0.4 * f); G.turnT = 0.22; G.hdx = ux; G.hdy = uy;
+    }
+    const hk = 1 - Math.exp(-7 * sdt); G.hdx += (ux - G.hdx) * hk; G.hdy += (uy - G.hdy) * hk;
+  } else { const hk = Math.exp(-5 * sdt); G.hdx *= hk; G.hdy *= hk; }
+  G.lnv += ((lt - G.ln) * 150 - 4.4 * G.lnv) * sdt; G.ln = clamp(G.ln + G.lnv * sdt, -0.6, 0.6); G.tl = 0.3 * Math.tanh(G.ln / 0.3);
+  G.ptv += ((pt - G.pt) * 150 - 6 * G.ptv) * sdt; G.pt = clamp(G.pt + G.ptv * sdt, -0.12, 0.12);
   G.pfv += (-210 * G.pf - 6.5 * G.pfv) * sdt; G.pf = clamp(G.pf + G.pfv * sdt, -0.1, 0.2);
   G.near += (growNear() - G.near) * (1 - Math.exp(-4 * dt)); G.mt += dt * (1 + G.near * 1.6);
 }
@@ -1829,16 +1906,24 @@ function serifPool(p, j) { // first matching situation that still has a fresh li
   for (const k of sit) { const f = fresh(k); if (f.length) return f; }
   const f = fresh('base'); return f.length ? f : SERIF.base;
 }
+function hideSerifs() { G.serifs = [null, null]; G.serifOwe = []; for (const b of SBUB) b.el.style.visibility = 'hidden'; }
+function serifFree() { const L = G.serifs || []; let n = 0, k = -1; for (let i = 0; i < SERIF_CFG.slots; i++) if (L[i]) n++; else if (k < 0) k = i; return { n, k }; }
 function trySerif(p, j) {
   G.serifSince++;
-  if (G.serif || G.serifCool > 0) return;
-  if (fxR() >= SERIF_CFG.odds[Math.min(G.serifSince, SERIF_CFG.odds.length) - 1]) return;
-  const pool = serifPool(p, j), s = pool[Math.floor(fxR() * pool.length)];
+  if (G.eats <= SERIF_CFG.opening) { G.serifOwe.push({ p, j, t: G.t }); flushSerif(); return; } // the first ones always talk
+  if (G.serifCool > 0 || G.serifOwe.length) return;
+  const f = serifFree(); if (f.k < 0) return;
+  if (fxR() >= SERIF_CFG.odds[Math.min(G.serifSince, SERIF_CFG.odds.length) - 1] * (f.n ? SERIF_CFG.second : 1)) return;
+  speak(p, j, false);
+}
+function flushSerif() { if (!G.serifOwe.length || G.serifCool > 0 || serifFree().k < 0) return; const o = G.serifOwe.shift(); speak(o.p, o.j, G.t - o.t > 0.3); }
+function speak(p, j, late) { // late: already in the belly, so the bubble hangs over the hero
+  const k = serifFree().k, b = SBUB[k], pool = serifPool(p, j), s = pool[Math.floor(fxR() * pool.length)];
   G.serifRecent.push(s); while (G.serifRecent.length > Math.min(SERIF_CFG.recent, SERIF.base.length - 1)) G.serifRecent.shift();
-  G.serifSince = 0; $('serifText').textContent = s;
-  const el = $('serif');
-  G.serif = { s, t: 0, ax: toSX(p.x), ay: toSY(p.y) - p.r * G.z - 2, w: el.offsetWidth / S + 2, h: el.offsetHeight / S + 5, x: null, y: null };
-  const gd = $('guide'); G.serif.gd = null; if (gd.classList.contains('on')) { const r = gd.getBoundingClientRect(), u = UI.getBoundingClientRect(); G.serif.gd = [(r.left - u.left) / S, (r.top - u.top) / S, (r.right - u.left) / S, (r.bottom - u.top) / S]; }
+  G.serifSince = 0; G.serifCool = SERIF_CFG.cool; b.text.textContent = s;
+  const q = { s, t: 0, ax: toSX(late ? G.x : p.x), ay: late ? toSY(G.y) - G.rd * G.z * 1.3 : toSY(p.y) - p.r * G.z - 2, w: b.el.offsetWidth / S + 4, h: b.el.offsetHeight / S + 6, x: null, y: null, gd: null };
+  const gd = $('guide'); if (gd.classList.contains('on')) { const r = gd.getBoundingClientRect(), u = UI.getBoundingClientRect(); q.gd = [(r.left - u.left) / S, (r.top - u.top) / S, (r.right - u.left) / S, (r.bottom - u.top) / S]; }
+  G.serifs[k] = q;
 }
 function serifPlace(q) { // right above the eaten one, stepping aside for every text that is on the screen now
   const bad = []; // [x0, y0, x1, y1, weight]
@@ -1846,6 +1931,7 @@ function serifPlace(q) { // right above the eaten one, stepping aside for every 
   if (G.combo >= 2) { const w = textW(G.combo + ' COMBO', G.combo >= 20 ? 2 : 1) / 2 + 3; bad.push([W / 2 - w, 33, W / 2 + w, 56, 12]); }
   if (G.scaleBanner > 0) bad.push([W / 2 - 84, H * 0.3 - 3, W / 2 + 84, H * 0.3 + 43, 12]);
   if (q.gd) bad.push(q.gd.concat(12));
+  for (const o of G.serifs) if (o && o !== q && o.x != null) bad.push([o.x - o.w / 2, o.y - o.h, o.x + o.w / 2, o.y, 40]);
   const R = G.rd * G.z, hx = toSX(G.x), hy = toSY(G.y); bad.push([hx - R, hy - R * 1.1, hx + R, hy + R * 0.8, 3]);
   let best = null, bs = 1e9; const lo = q.w / 2 + 3, hi = W - q.w / 2 - 3;
   for (let dy = -84; dy <= 48; dy += 4) for (let k = -5; k <= 5; k++) {
@@ -1858,18 +1944,20 @@ function serifPlace(q) { // right above the eaten one, stepping aside for every 
   return best;
 }
 function updateSerif(dt) {
-  G.serifCool = Math.max(0, G.serifCool - dt);
-  const q = G.serif, el = $('serif'); if (!q) return;
-  q.t += dt;
-  if (q.t >= SERIF_CFG.show) { G.serif = null; G.serifCool = SERIF_CFG.cool; el.style.visibility = 'hidden'; return; }
-  const b = serifPlace(q);
-  if (q.x == null) { q.x = b[0]; q.y = b[1]; } q.gx = b[0]; q.gy = b[1];
-  const k = 1 - Math.exp(-30 * dt); q.x += (b[0] - q.x) * k; q.y += (b[1] - q.y) * k;
-  const pop = q.t < 0.18 ? 1 + 0.16 * Math.sin(q.t / 0.18 * Math.PI) * (1 - q.t / 0.18) - 0.35 * Math.max(0, 1 - q.t / 0.06) : 1, wob = Math.sin(q.t * 17) * 0.05 * Math.exp(-q.t * 5);
-  const left = Math.round(q.x - q.w / 2 + 1) * S, top = Math.round(q.y - q.h + 1) * S;
-  el.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + (pop + wob).toFixed(3) + ',' + (pop - wob).toFixed(3) + ')';
-  el.style.opacity = q.t > SERIF_CFG.show - 0.18 ? ((SERIF_CFG.show - q.t) / 0.18).toFixed(2) : 1; el.style.visibility = 'visible';
-  $('serifTail').style.left = Math.round(clamp(q.ax - (q.x - q.w / 2 + 1) - 1.5, 3, q.w - 8)) * S + 'px';
+  G.serifCool = Math.max(0, G.serifCool - dt); flushSerif();
+  for (let i = 0; i < SERIF_CFG.slots; i++) {
+    const q = G.serifs[i], el = SBUB[i].el; if (!q) continue;
+    q.t += dt;
+    if (q.t >= SERIF_CFG.show) { G.serifs[i] = null; el.style.visibility = 'hidden'; continue; }
+    const b = serifPlace(q);
+    if (q.x == null) { q.x = b[0]; q.y = b[1]; } q.gx = b[0]; q.gy = b[1];
+    const k = 1 - Math.exp(-14 * dt); q.x += (b[0] - q.x) * k; q.y += (b[1] - q.y) * k;
+    const pop = q.t < 0.18 ? 1 + 0.16 * Math.sin(q.t / 0.18 * Math.PI) * (1 - q.t / 0.18) - 0.35 * Math.max(0, 1 - q.t / 0.06) : 1, wob = Math.sin(q.t * 17) * 0.05 * Math.exp(-q.t * 5);
+    const left = Math.round(q.x - q.w / 2 + 2) * S, top = Math.round(q.y - q.h + 2) * S;
+    el.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + (pop + wob).toFixed(3) + ',' + (pop - wob).toFixed(3) + ')';
+    el.style.opacity = q.t > SERIF_CFG.show - 0.18 ? ((SERIF_CFG.show - q.t) / 0.18).toFixed(2) : 1; el.style.visibility = 'visible';
+    SBUB[i].tail.style.left = Math.round(clamp(q.ax - (q.x - q.w / 2 + 2) - 2.5, 3, q.w - 12)) * S + 'px';
+  }
 }
 function scaleUp() {
   G.form++; G.zt = ZB / Math.pow(ZOOM_STEP, G.form);
@@ -2093,7 +2181,7 @@ function drawGame(dt) {
   // tentacles behind body
   drawTents(t);
   const blinkInv = G.invul > 0 && Math.floor(t * 20) % 2 === 0;
-  if (!blinkInv) drawSlimeFull(g, G.ch, ps.x, ps.y, R, { t, sx: G.sx, sy: G.sy, rip: G.rip, mouth: G.mouth, form: G.form, alpha: 0.86, blink: G.blink > 0, lx: G.lx, ly: G.ly, ck: G.ck, gp: G.gp, gy: G.gy, ln: G.ln, mdx: G.mdx, mdy: G.mdy, near: nk, mt: G.mt, lumps });
+  if (!blinkInv) drawSlimeFull(g, G.ch, ps.x, ps.y, R, { t, sx: clamp(G.sx, 0.74, 1.42), sy: clamp(G.sy, 0.74, 1.36), rip: G.rip, mouth: G.mouth, form: G.form, alpha: 0.86, blink: G.blink > 0, lx: G.lx, ly: G.ly, ck: G.ck, gp: G.gp, gy: G.gy, ln: G.tl, pt: G.pt, mdx: G.mdx, mdy: G.mdy, near: nk, mt: G.mt, lumps });
   // being swallowed : the front is sucked in first, the rest is pulled after it like warm mochi
   for (const p of G.prey) if (p.state === 'stretch') drawSucked(p, R, t);
   // particles
@@ -2133,7 +2221,8 @@ function drawSucked(p, R, t) {
   for (let i = 0; i <= n; i++) { const a = at(i / n); fcirc(g, a[0], a[1], a[2] + 1, '#120c30'); }
   for (let i = 0; i <= n; i++) { const a = at(i / n); fcirc(g, a[0], a[1], a[2], p.c[0]); }
   for (let i = 3; i <= n; i++) { const a = at(i / n); if (a[2] >= 2) { g.fillStyle = p.c[1]; g.fillRect(Math.round(a[0] - a[2] * 0.5), Math.round(a[1] + a[2] * 0.62), Math.round(a[2]), 1); } }
-  if (rt >= 2.5) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(tx - rt * 0.45), Math.round(ty - rt * 0.55), Math.max(1, Math.round(rt * 0.25)), 1); const e = Math.max(1, Math.round(rt * 0.34)); g.fillStyle = '#140c30'; const eh = rt >= 5 ? 2 : 1; g.fillRect(Math.round(tx) - e, Math.round(ty - rt * 0.1), 1, eh); g.fillRect(Math.round(tx) + e, Math.round(ty - rt * 0.1), 1, eh); }
+  if (rt >= 2) { const ew = Math.max(1, Math.round(rt * 0.32)), eh = Math.max(2, Math.round(rt * 0.6)), ei = Math.max(1, Math.round(rt * 0.2)), ey = Math.round(ty - rt * 0.2) - (eh >> 1), X = Math.round(tx); // wide-open eyes until the very end
+    g.fillStyle = '#140c30'; g.fillRect(X - ei - ew + 1, ey, ew, eh); g.fillRect(X + ei, ey, ew, eh); if (ew >= 2) { g.fillStyle = '#ffffff'; g.fillRect(X - ei - ew + 1, ey, 1, 1); g.fillRect(X + ei, ey, 1, 1); } }
 }
 function drawTents(t) {
   const z = G.z, ps = pScreen(), R = G.rd * z;
@@ -2221,7 +2310,7 @@ function pauseGame(on) {
     ptrs.clear(); G.drag = null;
   }
 }
-function quitGame() { if (CLK.pauseAt) { CLK.off += performance.now() - CLK.pauseAt; CLK.pauseAt = 0; } if (AU.ctx && AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) { } } G.on = false; G.paused = false; G.serif = null; $('serif').style.visibility = 'hidden'; seqStop(); ptrs.clear(); }
+function quitGame() { if (CLK.pauseAt) { CLK.off += performance.now() - CLK.pauseAt; CLK.pauseAt = 0; } if (AU.ctx && AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) { } } G.on = false; G.paused = false; hideSerifs(); seqStop(); ptrs.clear(); }
 let LAST = null;
 function endGame() {
   const st = G.st;
@@ -2268,7 +2357,7 @@ const GS = { scr: 'scrTitle', t: 0 };
 const SCREENS = ['scrTitle', 'scrHow', 'scrChara', 'scrStage', 'scrPlay', 'scrResult', 'scrZukan', 'scrGacha', 'scrRank'];
 function showScreen(id) {
   for (const s of SCREENS) $(s).classList.toggle('on', s === id);
-  GS.scr = id; GS.t = 0; $(id).scrollTop = 0; UI.classList.toggle('playing', id === 'scrPlay');
+  GS.scr = id; GS.t = 0; $(id).scrollTop = 0; UI.classList.toggle('playing', id === 'scrPlay'); UI.classList.toggle('pick', id === 'scrChara' || id === 'scrStage' || id === 'scrZukan');
   const f = ENTER[id]; if (f) f();
 }
 /* ---- reliable taps: pointerdown -> (frames) -> pointerup on the same button id ---- */
@@ -2337,11 +2426,11 @@ const ACT = {
 };
 const PREFIX = {
   chara(id) { if (!CH[id] || SV.owned.indexOf(id) < 0) return; SV.sel = id; writeSave(); SFX.ui(); refreshChara(); },
-  stage(n) { n = +n; if (!(n >= 1 && n <= 6)) return; if (n > SV.unlocked) { SFX.back(); $('stageHint').textContent = 'ST' + (n - 1) + ' で もくひょうの すがたに なると あそべるよ'; return; } auUnlock(); SFX.ok(); gameStart(n); },
+  stage(n) { n = +n; if (!(n >= 1 && n <= 6)) return; if (n > SV.unlocked) { SFX.back(); const w = $('stage_' + n).querySelector('.st-wait'); if (w) w.classList.add('tell'); return; } auUnlock(); SFX.ok(); gameStart(n); },
   zk(id) { if (!CH[id]) return; ZK.sel = id; SFX.ui(); refreshZukan(); },
   rk(n) { RK.st = +n; SFX.ui(); refreshRank(); },
   diff(k) { if (!DIFFS[k]) return; if (!diffOpen(k)) { SFX.back(); $('diffNote').textContent = DIFFS[k].en + ' は LV' + DIFFS[k].lv + ' で ひらくよ（いま LV' + curLv() + '）'; return; } SV.diff = k; writeSave(); SFX.ui(); buildStageList(); },
-  bg(id) { if (!BGID[id]) return; if (!bgOpen(id)) { SFX.back(); $('stageHint').textContent = 'そら「' + BGID[id].jp + '」は LV' + BGID[id].lv + ' で ひらくよ（いま LV' + curLv() + '）'; return; } SV.bg = id; writeSave(); SFX.ui(); buildStageList(); },
+  bg(id) { if (!BGID[id]) return; if (!bgOpen(id)) { SFX.back(); $('bgNote').textContent = 'そら「' + BGID[id].jp + '」は LV' + BGID[id].lv + ' で ひらくよ（いま LV' + curLv() + '）'; return; } SV.bg = id; writeSave(); SFX.ui(); buildStageList(); },
 };
 const ENTER = {
   scrTitle() { refreshTitle(); if (AU.ctx) menuMusic(true); },
@@ -2354,18 +2443,20 @@ const ENTER = {
 };
 
 /* ---- small sprite canvases ---- */
+// v4.4: icons are drawn with finer dots (1 css px each) instead of enlarging a 7-dot body, so the face keeps its shape. w, h, R are still in game dots
 function iconCanvas(ch, sil, w, h, R, form) {
-  const c = document.createElement('canvas'); c.className = 'px'; const x = sizeCanvas(c, w || 26, h || 22);
-  drawSlimeFull(x, ch, (w || 26) / 2, (h || 22) / 2 + 2, R || 7, { t: 0.4, sil, q: sil, form: form == null ? -1 : form }); return c;
+  w = w || 36; h = h || 31; R = R || 12; const d = S >= 4 ? 2 : 1, f = S / d, cw = Math.round(w * f), chh = Math.round(h * f);
+  const c = document.createElement('canvas'); c.className = 'px'; const x = sizeCanvas(c, cw, chh, d);
+  drawSlimeFull(x, ch, Math.floor(cw / 2), chh * 0.58, R * f, { t: 0.4, sil, q: sil, form: form == null ? -1 : form, face: 1.14 }); return c;
 }
 function fmtAb(v) { const p = Math.round((v - 1) * 100); return p > 0 ? '+' + p + '%' : p < 0 ? p + '%' : '±0%'; }
-function abilityText(ch) { const ab = (en, jp, v) => '<span class="ab"><b>' + en + '</b><i>' + jp + '</i><u>' + fmtAb(v) + '</u></span>'; return ab('SPEED', 'はやさ', ch.spd) + ab('REACH', 'たべる はんい', ch.reach) + ab('ARM', 'しょくしゅ', ch.arm); }
+function abilityText(ch) { const ab = (jp, v) => '<span>' + jp + '<b>' + fmtAb(v) + '</b></span>'; return '<span class="chips">' + ab('はやさ', ch.spd) + ab('くち', ch.reach) + ab('しょくしゅ', ch.arm) + '</span>'; }
 
 /* ---- title ---- */
 function bar(k, cls) { return '<div class="bar' + (cls ? ' ' + cls : '') + '"><i data-w="' + Math.round(clamp(k, 0, 1) * 1000) / 10 + '"></i></div>'; }
 function fillBars(root) { requestAnimationFrame(() => requestAnimationFrame(() => { for (const i of root.querySelectorAll('.bar i')) i.style.width = i.dataset.w + '%'; })); }
 function rewardIcon(r) {
-  if (r.k === 'chara') return iconCanvas(CH[r.id], SV.owned.indexOf(r.id) < 0, 26, 24, 7);
+  if (r.k === 'chara') return iconCanvas(CH[r.id], SV.owned.indexOf(r.id) < 0, 26, 24, 8.5);
   if (r.k === 'bg') { const c = document.createElement('canvas'); c.className = 'px'; const x = sizeCanvas(c, 22, 14); const pal = NEB_PAL[BGID[r.id].pal]; for (let y = 0; y < 14; y++) for (let xx = 0; xx < 22; xx++) { x.fillStyle = pal[clamp(Math.floor((1 - Math.abs(y / 14 - 0.5) * 2) * 5 + BAY[(y & 3) * 4 + (xx & 3)]), 0, 7)]; x.fillRect(xx, y, 1, 1); } x.fillStyle = '#fff'; x.fillRect(5, 3, 1, 1); x.fillRect(15, 8, 1, 1); return c; }
   const c = document.createElement('canvas'); c.className = 'px'; const x = sizeCanvas(c, 14, 14); sparkle(x, 7, 7, 4, r.k === 'hard' ? '#ff6ad2' : '#ffd76a'); return c;
 }
@@ -2404,7 +2495,7 @@ function buildCharaGrid() {
   const gr = $('charaGrid'); gr.innerHTML = '';
   for (const ch of CHARS) { if (SV.owned.indexOf(ch.id) < 0) continue; const b = document.createElement('button'); b.className = 'btn'; b.id = 'chara_' + ch.id; b.appendChild(iconCanvas(ch)); const s = document.createElement('span'); s.textContent = ch.name.replace('スライム', ''); b.appendChild(s); gr.appendChild(b); }
 }
-function refreshChara() { const ch = CH[SV.sel]; $('charaName').innerHTML = '<small>' + ch.en + '</small>' + ch.name; $('charaStats').innerHTML = abilityText(ch); for (const b of $('charaGrid').children) b.classList.toggle('sel', b.id === 'chara_' + SV.sel); }
+function refreshChara() { const ch = CH[SV.sel]; $('charaName').textContent = ch.name; $('charaStats').innerHTML = abilityText(ch); for (const b of $('charaGrid').children) b.classList.toggle('sel', b.id === 'chara_' + SV.sel); }
 
 /* ---- stage select ---- */
 function buildStageList() {
@@ -2412,24 +2503,20 @@ function buildStageList() {
   const first = SV.plays === 0, dk = curDiff(), lv = curLv();
   // difficulty row
   const DR = $('diffRow'); DR.innerHTML = '';
-  for (const k of DIFF_KEYS) { const D = DIFFS[k], open = lv >= D.lv, b = document.createElement('button'); b.className = 'btn' + (k === dk ? ' sel' : '') + (open ? '' : ' off'); b.id = 'diff_' + k; b.innerHTML = '<span class="en" style="color:' + D.col + '">' + D.en + '</span><span class="jp">' + (open ? 'スコア ×' + D.mult.toFixed(1) : 'LV' + D.lv + ' で ひらく') + '</span>'; DR.appendChild(b); }
+  for (const k of DIFF_KEYS) { const D = DIFFS[k], open = lv >= D.lv, b = document.createElement('button'); b.className = 'btn' + (k === dk ? ' sel' : '') + (open ? '' : ' off'); b.id = 'diff_' + k; b.innerHTML = '<span class="en" style="color:' + D.col + '">' + D.en + '</span><span class="jp">' + (open ? D.jp : 'LV' + D.lv + ' で ひらく') + '</span>'; DR.appendChild(b); }
   const D = DIFFS[dk];
-  $('diffNote').textContent = dk === 'E' ? 'スライムが ゆっくり。コンボが きれにくい。スコアは ×0.8' : dk === 'H' ? 'はやくて おおきい スライムが おおい。そのぶん スコアは ×1.3' : 'ふつうの はやさ。スコアは ×1.0';
+  $('diffNote').textContent = dk === 'E' ? 'ゆっくり あそべる ・ スコア ×0.8' : dk === 'H' ? 'はやくて てごわい ・ スコア ×1.3' : 'ふつうの はやさ ・ スコア ×1.0';
   // sky row
   const BR = $('bgRow'); BR.innerHTML = '';
-  for (const bgd of BGS) { const open = lv >= bgd.lv, b = document.createElement('button'); b.className = 'btn' + (SV.bg === bgd.id && open ? ' sel' : (!bgOpen(SV.bg) && bgd.id === 'auto') ? ' sel' : '') + (open ? '' : ' off'); b.id = 'bg_' + bgd.id; b.innerHTML = '<span class="en">' + bgd.en + '</span><span class="jp">' + (open ? bgd.jp : 'LV' + bgd.lv) + '</span>'; BR.appendChild(b); }
-  $('stageHint').textContent = first ? 'はじめは ST1 から！ もくひょうの すがたまで そだつと、つぎの ステージが あそべるよ' : 'もくひょうの すがたまで そだつと つぎの ステージが ひらくよ。ランクは むずかしさごとに のこるよ';
+  for (const bgd of BGS) { const open = lv >= bgd.lv, b = document.createElement('button'); b.className = 'btn' + (SV.bg === bgd.id && open ? ' sel' : (!bgOpen(SV.bg) && bgd.id === 'auto') ? ' sel' : '') + (open ? '' : ' off'); b.id = 'bg_' + bgd.id; b.innerHTML = '<span class="en">' + bgd.en + '</span><span class="jp">' + (open ? bgd.jp : 'LV' + bgd.lv + ' で ひらく') + '</span>'; BR.appendChild(b); }
+  $('stageHint').textContent = first ? 'はじめは ST1 から！' : ''; $('bgNote').textContent = '';
   for (const st of STAGES) {
     const s = SONGS[st.song], lock = st.n > SV.unlocked, b = document.createElement('button'); b.className = 'btn' + (lock ? ' off' : '') + (first && st.n === 1 ? ' pulse sel' : ''); b.id = 'stage_' + st.n;
-    const star = '★'.repeat(st.stars) + '☆'.repeat(5 - st.stars);
-    if (lock) { b.innerHTML = '<div class="st-top"><span>ST' + st.n + '　? ? ?</span><span style="color:#7d88b8">LOCKED</span></div><div class="st-lock">ST' + (st.n - 1) + ' で ' + FORMS[STAGES[st.n - 2].goal].jp + ' まで そだつと ひらく</div>'; L.appendChild(b); continue; }
-    const BD = SV.bestD[st.n] || {}, RD = SV.rankD[st.n] || {}, best = BD[dk] || 0, nr = nextRankOf(st, best);
-    const rkl = DIFF_KEYS.map(k => '<span style="color:' + DIFFS[k].col + '">' + k + '</span><span class="rk" style="color:' + (RD[k] ? RANK_COL[RD[k]] : '#4a5680') + '">' + (RD[k] || '-') + '</span>').join(' ');
-    b.innerHTML = '<div class="st-top"><span class="nm">ST' + st.n + '　' + s.name + '</span><span style="color:#ffd76a;text-shadow:0 0 6px rgba(255,215,106,.6)">' + star + '</span></div>'
-      + '<div class="st-sub">' + s.bpm + ' BPM ・ ' + st.len + ' SEC ・ GOAL ' + FORMS[st.goal].en + '<i>もくひょう：' + FORMS[st.goal].jp + '</i></div>'
-      + '<div class="st-sub">' + D.en + ' BEST ' + fmt(best) + (RD[dk] ? '<span class="rk" style="color:' + RANK_COL[RD[dk]] + '">' + RD[dk] + '</span>' : '') + '<i>ベスト</i></div>'
-      + '<div class="st-goal">' + (nr ? 'NEXT ' + nr.r + ' ▶ ' + fmt(nr.v) + '　あと ' + fmt(nr.left) : 'S RANK GET！ つぎは じぶんの ベストを こえよう') + '</div>'
-      + '<div class="st-rk">RANK ' + rkl + '</div>';
+    if (lock) { b.innerHTML = '<div class="st-wait"><b>ST' + st.n + '</b><span>ST' + (st.n - 1) + ' クリアで ひらく</span></div>'; L.appendChild(b); continue; }
+    // stage name, best score, rank of the chosen difficulty: nothing else
+    const best = (SV.bestD[st.n] || {})[dk] || 0, rk = (SV.rankD[st.n] || {})[dk], fresh = !Object.keys(SV.bestD[st.n] || {}).length;
+    b.innerHTML = '<div class="st-card"><div class="st-l"><div class="st-nm"><i>ST' + st.n + '</i>' + s.name + '</div><div class="st-best"><small>BEST</small>' + (best ? fmt(best) : '—') + '</div></div>'
+      + (rk ? '<div class="st-rank" style="color:' + RANK_COL[rk] + '">' + rk + '</div>' : fresh ? '<div class="st-rank new" style="color:#7dffb0">NEW</div>' : '<div class="st-rank" style="color:#4a5a90">-</div>') + '</div>';
     L.appendChild(b);
   }
 }
@@ -2496,7 +2583,7 @@ function showGachaResult(best) {
     $('grName').textContent = 'あたらしい なかま ' + nNew + 'たい'; $('grNote').textContent = ref ? 'ダブりは スターダスト ★' + ref + ' に もどったよ' : '';
   }
   const L = $('grList'); L.innerHTML = '';
-  if (!one) for (const r of res) { const d = document.createElement('div'); d.appendChild(iconCanvas(r.c, false, 22, 20, 6)); const s = document.createElement('span'); s.innerHTML = (r.isNew ? '<span class="tag">NEW</span><br>' : '') + r.c.name.replace('スライム', ''); d.appendChild(s); L.appendChild(d); }
+  if (!one) for (const r of res) { const d = document.createElement('div'); d.appendChild(iconCanvas(r.c, false, 22, 20, 7.5)); const s = document.createElement('span'); s.innerHTML = (r.isNew ? '<span class="tag">NEW</span><br>' : '') + r.c.name.replace('スライム', ''); d.appendChild(s); L.appendChild(d); }
   $('gachaResult').classList.add('on'); refreshGacha(); $('btnGachaOk').disabled = false;
 }
 
@@ -2552,7 +2639,7 @@ function showResult() {
   else if (r.lv1 > r.lv0) lvH += '<div class="pg-gift">GET！ レベルアップの ★' + (LV_DUST * (r.lv1 - r.lv0)) + '</div>';
   if (nx) { let need = L1.need - L1.cur; for (let l = L1.lv + 1; l < nx.lv; l++) need += xpNeed(l); const rt = rewardText(nx); lvH += '<div class="pg-next"><span>NEXT ▶ LV' + nx.lv + ' <b>' + rt.en + '</b>　' + rt.jp + '　あと ' + fmt(need) + ' XP</span></div>'; }
   $('resLv').innerHTML = lvH; fillBars($('resLv'));
-  if (r.gifts.some(g => g.k === 'chara')) { const g = r.gifts.find(g => g.k === 'chara'); $('resLv').querySelector('.pg-gift').prepend(iconCanvas(CH[g.id], false, 26, 24, 7)); }
+  if (r.gifts.some(g => g.k === 'chara')) { const g = r.gifts.find(g => g.k === 'chara'); $('resLv').querySelector('.pg-gift').prepend(iconCanvas(CH[g.id], false, 26, 24, 8.5)); }
   const ds = dailyState(); $('resDaily').textContent = r.dailyNow ? '★ きょうの おだい たっせい！ スターダスト +' + DAILY_BONUS + ' が はいったよ' : ds.d.done ? 'きょうの おだいは たっせいずみ' : 'きょうの おだい：' + ds.m.text + '（' + Math.min(ds.d.prog, ds.m.goal) + ' / ' + ds.m.goal + '）';
   $('copyBox').classList.remove('on'); $('copyNote').textContent = 'COPY SCORE で、ともだちと くらべられる スコアの 文が コピーされるよ';
   makeCard(r);
@@ -2564,7 +2651,7 @@ function allClearHTML(r) {
     + (rest.length ? '<small class="left">' + rest.join(' と ') + ' は まだ のこってるよ</small>' : '<small class="left">EASY も NORMAL も HARD も ぜんぶ せいは！</small>') + '</div>';
 }
 function shareText(r) {
-  return 'SLYME EATS GALAXY VER.4.3\n'
+  return 'SLYME EATS GALAXY VER.4.4\n'
     + 'ST' + r.st.n + ' ' + r.song.name + ' / ' + r.df.en + '\n'
     + 'SCORE ' + fmt(r.total) + ' / RANK ' + r.rank + (r.newBestD ? ' / NEW BEST' : '') + '\n'
     + 'MAX COMBO ' + r.maxCombo + ' / PERFECT ' + Math.round(r.prate * 100) + '%' + (r.fullCombo ? ' / FULL COMBO' : '') + (r.noMiss ? ' / NO MISS' : '') + '\n'
@@ -2591,7 +2678,7 @@ function makeCard(r) {
   x.fillStyle = '#ff3fbf'; x.fillRect(4, 4, cw - 8, 1); x.fillRect(4, ch - 5, cw - 8, 1); x.fillStyle = '#3ff0ff'; x.fillRect(4, 5, 1, ch - 10); x.fillRect(cw - 5, 5, 1, ch - 10);
   for (const [px, py] of [[6, 6], [cw - 8, 6], [6, ch - 8], [cw - 8, ch - 8]]) { x.fillStyle = '#8a9cc8'; x.fillRect(px, py, 2, 2); x.fillStyle = '#ffffff'; x.fillRect(px, py, 1, 1); }
   drawBadge(x, cw, 0.4, true); // badge at top (draws in a 14px band)
-  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.3', cw / 2, 43, '#ffd76a', 1, 1);
+  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.4', cw / 2, 43, '#ffd76a', 1, 1);
   // slime in reached form
   const R = 20; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.18; fcirc(x, cw / 2, 82, R * 1.7, ['#5ff6ff', '#8ff3ff', '#ffc85a', '#c78bff', '#ffffff'][r.form]); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   drawSlimeFull(x, r.ch, cw / 2, 86, R, { t: 1.3, form: r.form, mouth: 0.3 });
@@ -2639,20 +2726,21 @@ function shareCard() {
    LAYOUT / LOOP / INIT
    ============================================================ */
 const UI = $('ui');
+const SBUB = [0, 1].map(i => { const el = $('serif' + i); return { el, text: el.firstElementChild, tail: el.lastElementChild }; });
 const C = {};
 function resize() {
   const iw = window.innerWidth || 360, ih = window.innerHeight || 640;
-  S = Math.max(1, Math.floor(Math.min(iw / 170, ih / 300)));
+  S = Math.max(1, Math.floor(Math.min(iw / 170, ih / 264)));
   H = Math.max(240, Math.floor(ih / S)); W = Math.max(150, Math.min(Math.floor(iw / S), Math.floor(H * 0.66)));
   cv.width = W; cv.height = H; cv.style.width = (W * S) + 'px'; cv.style.height = (H * S) + 'px';
   const L = Math.floor((iw - W * S) / 2), T = Math.floor((ih - H * S) / 2);
   cv.style.left = L + 'px'; cv.style.top = T + 'px';
   UI.style.left = L + 'px'; UI.style.top = T + 'px'; UI.style.width = (W * S) + 'px'; UI.style.height = (H * S) + 'px';
-  UI.style.setProperty('--p', S + 'px'); $('serif').style.fontSize = Math.max(11, Math.round(W * S / 29)) + 'px';
+  UI.style.setProperty('--p', S + 'px'); for (const b of SBUB) b.el.style.fontSize = Math.max(15, Math.round(W * S / 21.5)) + 'px';
   UI.style.fontSize = clamp(Math.round(W * S / 27), 11, 17) + 'px';
   g.imageSmoothingEnabled = false;
   C.badge = sizeCanvas($('cvBadge'), W, 18); C.logo = sizeCanvas($('cvLogo'), W, 60); C.tslime = sizeCanvas($('cvTitleSlime'), W, 46);
-  C.cbig = sizeCanvas($('cvCharaBig'), W, 50); C.zbig = sizeCanvas($('cvZkBig'), W, 46); C.gacha = sizeCanvas($('cvGacha'), W, 136);
+  C.cbig = sizeCanvas($('cvCharaBig'), W, 58); C.zbig = sizeCanvas($('cvZkBig'), W, 58); C.gacha = sizeCanvas($('cvGacha'), W, 136);
   C.rank = sizeCanvas($('cvRank'), W, 74); C.gres = sizeCanvas($('cvGRes'), 60, 48); C.hand = sizeCanvas($('cvHand'), 40, 22);
   for (let i = 1; i <= 6; i++) C['how' + i] = sizeCanvas($('cvHow' + i), 44, 34);
   buildBG(BG.song < 0 ? 0 : BG.song); buildCockpit(); initGachaCaps(W);
@@ -2696,8 +2784,8 @@ function frame(now) {
     const t = GS.t;
     if (GS.scr === 'scrTitle') { drawBadge(C.badge, W, t); drawLogo(C.logo, W, t); drawTitleDemo(C.tslime, t); }
     else if (GS.scr === 'scrHow') drawHow(t);
-    else if (GS.scr === 'scrChara') { C.cbig.clearRect(0, 0, W, 50); const k = Math.sin(t * 3.4) * 0.06; drawSlimeFull(C.cbig, CH[SV.sel], W / 2, 30, 15, { t, sx: 1 + k, sy: 1 - k, rip: 0.3, blink: (t % 3.5) < 0.12, puddle: true }); }
-    else if (GS.scr === 'scrZukan') { C.zbig.clearRect(0, 0, W, 46); const ch = CH[ZK.sel] || CH.galaxy, own = SV.owned.indexOf(ch.id) >= 0, k = Math.sin(t * 3.4) * 0.06; drawSlimeFull(C.zbig, ch, W / 2, 28, 14, { t, sx: 1 + k, sy: 1 - k, rip: own ? 0.3 : 0, sil: !own, q: !own, puddle: own }); }
+    else if (GS.scr === 'scrChara') { C.cbig.clearRect(0, 0, W, 58); const k = Math.sin(t * 3.4) * 0.06; drawSlimeFull(C.cbig, CH[SV.sel], W / 2, 34, 21, { t, sx: 1 + k, sy: 1 - k, rip: 0.3, blink: (t % 3.5) < 0.12, puddle: true }); }
+    else if (GS.scr === 'scrZukan') { C.zbig.clearRect(0, 0, W, 58); const ch = CH[ZK.sel] || CH.galaxy, own = SV.owned.indexOf(ch.id) >= 0, k = Math.sin(t * 3.4) * 0.06; drawSlimeFull(C.zbig, ch, W / 2, 34, 21, { t, sx: 1 + k, sy: 1 - k, rip: own ? 0.3 : 0, sil: !own, q: !own, puddle: own }); }
     else if (GS.scr === 'scrGacha') { updateGachaAnim(dt); drawGacha(C.gacha, W, 136, t, dt); if ($('gachaResult').classList.contains('on') && GA.showCh && GA.res.length === 1) { C.gres.clearRect(0, 0, 60, 48); drawSlimeFull(C.gres, GA.showCh, 30, 27, 13, { t, rip: 0.3, sx: 1 + Math.sin(t * 3.4) * 0.06, sy: 1 - Math.sin(t * 3.4) * 0.06 }); } }
     else if (GS.scr === 'scrResult' && LAST) { RS.t += dt; { const kk = clamp(RS.t / 1.1, 0, 1), v = Math.round(LAST.total * (1 - Math.pow(1 - kk, 3))); if (v !== RS.shown) { RS.shown = v; $('resScore').textContent = fmt(v); } } const k = 1 - clamp((RS.t - 0.3) / 0.25, 0, 1); if (RS.t > 0.3) drawStamp(C.rank, W, 74, LAST.rank, k, t); else C.rank.clearRect(0, 0, W, 74); if (!RS.stamped && RS.t > 0.55) { RS.stamped = true; SFX.stamp(); if (LAST.dust) setTimeout(() => SFX.dust(), 250); } }
     else if (GS.scr === 'scrPlay' && G.on && G.tut >= 0) { const c = C.hand; c.clearRect(0, 0, 40, 22); const k = (Math.sin(t * 2.2) + 1) / 2; if (G.tut === 0) drawHand(c, Math.round(4 + k * 26), 6, false); else drawHand(c, 15, 6, (t % 1) < 0.25); }
