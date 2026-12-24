@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#03050f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SLYME EATS GALAXY VER.4.7</title>
+<title>SLYME EATS GALAXY VER.4.8</title>
 <meta name="claude:search" content="A portrait browser game set in a neon-lit space station: drag or reach out with a tentacle to gulp smaller slimes and grow from asteroid to shining galaxy. Eating in time with the generated music plays melody notes and adds instrument layers. Six stages in three difficulties with S to D ranks and a score breakdown, a level road that opens new slymes, skies and a hard mode, five starter characters, a stardust capsule machine, a collection book and local records.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -387,7 +387,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block;fl
 
 'use strict';
 /* ============================================================
-   SLYME EATS GALAXY  VER.4.7  (flung away by the big ones, a combo that only a big one can break)
+   SLYME EATS GALAXY  VER.4.8  (the longer the combo, the richer the sky)
    (C) 2026 GALAXY SLYME FROM HOSHIKUZU STATION
    ============================================================ */
 const $ = id => document.getElementById(id);
@@ -1599,9 +1599,9 @@ function drawLogo(c, w, t) {
     const yy = 21 + Math.round(Math.sin(t * 4 + i * 0.8) * 1.2);
     tubeText(c, s[i], x + i * 18, yy, (Math.floor(t * 6) + i) % 12 === 0 ? '#bffaff' : '#3ff0ff', '#effeff', 3, 0, '#5a127a', '#3ff0ff');
   }
-  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.7', 1) + 4;
+  const vx = Math.round(w / 2 + textW(s, 3) / 2), vw = textW('VER.4.8', 1) + 4;
   c.fillStyle = '#ffd76a'; c.fillRect(vx - vw, 47, vw, 9); c.fillStyle = '#1a1030'; c.fillRect(vx - vw + 1, 48, vw - 2, 7);
-  ptext(c, 'VER.4.7', vx - 2, 48, '#ffd76a', 1, 2);
+  ptext(c, 'VER.4.8', vx - 2, 48, '#ffd76a', 1, 2);
   // neon underline
   const ux = Math.round(w / 2 - textW(s, 3) / 2);
   const ul = textW(s, 3) - vw - 4; c.fillStyle = '#ff3fbf'; c.fillRect(ux, 51, ul, 1); c.fillStyle = '#ffffff'; const hx = Math.floor(t * 40) % (ul + 20) - 10; if (hx >= 0 && hx < ul - 3) c.fillRect(ux + hx, 51, 3, 1);
@@ -1713,6 +1713,7 @@ function gameStart(n) {
     fly: 0, grace: 0, flyT: 0, flyWallT: 0, fsx: 1, fsy: 1, run: 0, maxRun: 0, runPop: 0, runBits: null, bite: null, tempo: 1, mdx: 0, mdy: 0, ck: 0, gp: 0, gy: 0, ln: 0, lnv: 0, pf: 0, pfv: 0, near: 0, mt: 0, suckT: 0, antK: 0,
     serif: null, preSaid: false, serifCool: 0, serifSince: 0, tl: 0, pt: 0, ptv: 0, hdx: 0, hdy: 0, turnT: 0, serifRecent: G.serifRecent || [],
   });
+  hypeReset(); hypeTint();
   hideSerif(); runNum.key = ''; runNum(0, { x: 0 }, '');
   ptrs.clear();
   const bgi = bgPal(st.song); if (BG.song !== bgi) buildBG(bgi); G.bgi = bgi;
@@ -1816,7 +1817,7 @@ function resolveEat(p, j, viaTap) {
   if (risky) { addText('RISKY x1.5', ps.x, ps.y + G.rd * G.z + 16, '#ff8a9e', 1, 0.75, -14); addRing({ x: ps.x, y: ps.y, r: G.rd * G.z + 4, vr: 90, life: 0.4, max: 0.4, c: '#ff4f7a', th: 1 }); }
   if (G.chain > 0) { const cc = ['#5ff6ff', '#92f5ca', '#ffe27a', '#ff8de6', '#ffffff'][G.chain % 5]; addText('CHAIN ' + (G.chain + 1), ps.x, ps.y + G.rd * G.z + 6 - Math.min(G.chain, 8) * 2, cc, G.chain >= 4 ? 2 : 1, 0.7, -30); addRing({ x: ps.x, y: ps.y, r: G.rd * G.z + 2, vr: 70 + G.chain * 12, life: 0.35, max: 0.35, c: cc, th: 1 }); }
   if (G.run % 10 === 0) { SFX.combo(); addText(G.run + ' COMBO!', W / 2, 74, '#ffe27a', 2, 1.1, -8); G.flash = Math.max(G.flash, 0.2); G.flashCol = '#ffe27a'; addRing({ x: ps.x, y: ps.y, r: 4, vr: 220, life: 0.6, max: 0.6, c: '#ffe27a', th: 2 }); }
-  trySerif(p, viaTap, risky);
+  trySerif(p, viaTap, risky); hypeEat(p, j);
   tutEvent('eat'); if (viaTap) tutEvent('tap'); if (j !== 'N') tutEvent('beat');
 }
 // eating right next to a slyme too big to eat = risky, worth x1.5
@@ -2035,7 +2036,7 @@ function comboBreak() {
 }
 // COMBO back to 0: the number on the plate crumbles into its own dots
 function runBreak() {
-  const n = G.run; G.run = 0; if (n < 1) return;
+  const n = G.run; G.run = 0; hypeBreak(); if (n < 1) return;
   { const q = pScreen(), hw = textW('COMBO LOST', 1) / 2 + 3; addText('COMBO LOST', clamp(q.x, hw, W - hw), Math.max(q.y - G.rd * G.z - 20, 92), '#ff8a9e', 1, 1.2, -66); } // floats up from where the hero was hit if (n >= 5) SFX.comboBreak();
   const s = String(n), L = runPlate(n), dots = [];
   for (let i = 0; i < s.length; i++) FONT[s[i]].forEach((row, y) => { for (let b = 0; b < 5; b++) if ((row >> (4 - b)) & 1) dots.push({ x: L.tx + (i * 12 + b * 2) * L.k, y: L.y + 3 + y * 2 * L.k, vx: fxRnd(-26, 26), vy: fxRnd(-46, 4), d: fxRnd(0, 0.09) }); });
@@ -2213,7 +2214,7 @@ function updateGame(dt) {
   G.blinkT -= dt; if (G.blinkT <= 0) { G.blink = 0.12; G.blinkT = rnd(2, 4.5); } G.blink = Math.max(0, G.blink - dt);
   updatePrey(sdt);
   updateTents(sdt);
-  updateBite(dt, sdt); updateSerif(dt);
+  updateBite(dt, sdt); updateSerif(dt); hypeUpdate(dt, sdt);
   { const a = clamp(G.t / 0.18, 0, 1) * (G.phase === 'count' || G.t < 2.1 ? 1 : 0); if (a !== G.sbA) { G.sbA = a; $('stBanner').style.transition = a ? 'none' : 'opacity .45s'; $('stBanner').style.opacity = a; } }
   // trail of stardust grows with the form
   const ps = pScreen(), rate = [0, 5, 12, 20, 38][G.form] + (G.ch.tail ? 14 : 0) + vs * 0.04;
@@ -2225,11 +2226,91 @@ function updateGame(dt) {
 }
 
 /* ---------------- draw ---------------- */
+/* ---------------- v4.8: HYPE  コンボが続くほど 派手になる演出 ----------------
+   絵だけの処理。スコア・判定・セリフには さわらない。ゲーム側の乱数(Math.random)も使わない（fxR だけ）。
+   ほとんどを「背景のすぐ上、獲物と主人公の下」に描くので、顔・吹き出し・コンボ表示の上には かぶらない。 */
+const HYPE = {
+  at: [5, 10, 20, 30, 50],   // 段階の境目（コンボ数）
+  cap: 48,                   // 追加の粒子の上限（画面ぜんぶで。処理が重い端末では 最小 22 まで自動で減る）
+  meal: 1.5,                 // 5〜: 食べた瞬間の粒子の倍率
+  pulse: 0.16, pulseT: 0.18, // 10〜: 背景の明るさパルス（強さ・秒）
+  trail: 22, trailCap: 20,   // 20〜: 星の軌跡（毎秒の数・同時の上限）
+  sky: 1.35,                 // 20〜: 背景の星の流れの倍率
+  ghosts: 3, ghostGap: 0.05, // 30〜: 残像の数・間隔（秒）
+  glow: [1.6, 2.8], glowT: 0.2, // 30〜: 閃光の半径（体の何倍から何倍へ）・秒
+  tint: 0.75, tintAdd: 0.3, // 50〜: 銀河モードの 色の寄せ方・色の足し方
+  bursts: 2, burstT: 0.34, burstBits: 6, // 50〜: 星の破裂（同時の上限・秒・ひとつにつき出る粒）
+  fadeIn: 0.6, fadeOut: 0.25, // 段階が上がるとき・コンボが切れたとき の なじませ秒数
+};
+const hypeLv = () => { let n = 0; while (n < 5 && G.run >= HYPE.at[n]) n++; return n; };
+const hypeCap = () => Math.round(HYPE.cap * clamp(G.perfQ, 0.45, 1));
+function hypeReset() { G.hk = [0, 0, 0, 0, 0]; G.fx = []; G.ghosts = []; G.bursts = []; G.fxPulse = 0; G.fxGlow = 0; G.fxTrailT = 0; G.ghostT = 0; }
+function fxAdd(o) { if (G.fx.length < hypeCap()) G.fx.push(o); }
+function hypeEat(p, j) { // called once for every meal, after the combo has gone up
+  const lv = hypeLv(); if (!lv) return;
+  const ps = pScreen(), R = G.rd * G.z, more = (n, f) => { for (let i = Math.round(n * (HYPE.meal - 1)); i > 0; i--) f(); };
+  const fly = (x, y, v, cols, life) => { const a = fxR() * TAU, u = fxRnd(0.4, 1) * v; fxAdd({ k: 'dust', x, y, vx: Math.cos(a) * u, vy: Math.sin(a) * u, life, max: life, c: cols[Math.floor(fxR() * cols.length)] }); };
+  // half as many again as the normal ones (4 drops + 4 dust, PERFECT +12, GREAT +6)
+  const px = toSX(p.x), py = toSY(p.y); more(4, () => fxAdd({ k: 'drop', x: px, y: py, vx: fxRnd(-60, 60), vy: fxRnd(-80, -20), life: 0.55, max: 0.55, c: p.c[0] }));
+  more(4 + (j === 'P' ? 12 : j === 'G' ? 6 : 0), () => fly(ps.x, ps.y, 95, ['#ffffff', '#ffe27a', '#ff8de6', '#5ff6ff'], 0.6));
+  if (lv >= 2) G.fxPulse = 1;
+  if (lv >= 4) G.fxGlow = 1;
+  if (lv >= 5) { if (G.bursts.length >= HYPE.bursts) G.bursts.shift(); G.bursts.push({ t: 0, x: ps.x, y: ps.y - R * 0.1, r: R, a: fxR() * 0.5 }); for (let i = 0; i < HYPE.burstBits; i++) fly(ps.x, ps.y, 130, ['#ffffff', '#ffb0ee', '#d9a6ff', '#ffe27a'], 0.6); }
+}
+function hypeUpdate(dt, sdt) {
+  const lv = hypeLv(), ps = pScreen(), R = G.rd * G.z;
+  for (let i = 0; i < 5; i++) G.hk[i] = clamp(G.hk[i] + (lv > i ? dt / HYPE.fadeIn : -dt / HYPE.fadeOut), 0, 1);
+  G.fxPulse = Math.max(0, G.fxPulse - dt / HYPE.pulseT); G.fxGlow = Math.max(0, G.fxGlow - dt / HYPE.glowT);
+  if (lv >= 3) { G.fxTrailT += sdt * HYPE.trail; while (G.fxTrailT >= 1) { G.fxTrailT -= 1; let n = 0; for (const q of G.fx) if (q.k === 'twinkle') n++; if (n < HYPE.trailCap) { const l = fxRnd(0.75, 1.1); fxAdd({ k: 'twinkle', x: ps.x + fxRnd(-0.7, 0.7) * R, y: ps.y + fxRnd(-0.6, 0.6) * R, vx: -G.vx * G.z * 0.08, vy: -G.vy * G.z * 0.08 + 6, life: l, max: l, ph: fxR() * TAU, c: ['#ffe27a', '#ffffff', '#ff9ae6', '#8ff3ff'][Math.floor(fxR() * 4)] }); } } }
+  for (let i = G.fx.length - 1; i >= 0; i--) { const q = G.fx[i]; q.life -= sdt; if (q.life <= 0) { G.fx.splice(i, 1); continue; } q.x += q.vx * sdt; q.y += q.vy * sdt; if (q.k === 'drop') q.vy += 160 * sdt; else { const f = Math.exp(-2.2 * sdt); q.vx *= f; q.vy *= f; } }
+  for (let i = G.bursts.length - 1; i >= 0; i--) if ((G.bursts[i].t += dt) >= HYPE.burstT) G.bursts.splice(i, 1);
+  if (lv >= 4) { G.ghostT += sdt; if (G.ghostT >= HYPE.ghostGap) { G.ghostT = 0; G.ghosts.unshift({ x: ps.x, y: ps.y, R, sx: G.sx, sy: G.sy, ln: G.tl }); if (G.ghosts.length > HYPE.ghosts) G.ghosts.pop(); } }
+  else if (G.ghosts.length) G.ghosts.length = 0;
+}
+function hypeBreak() { G.bursts.length = 0; G.ghosts.length = 0; G.fxPulse = 0; G.fxGlow = 0; for (const q of G.fx) q.life = Math.min(q.life, HYPE.fadeOut); } // nothing festive may stay under COMBO LOST
+let HYPE_TINT = null;
+function hypeTint() { // a dotted purple / pink spiral, built once per screen size
+  if (HYPE_TINT && HYPE_TINT.width === W && HYPE_TINT.height === H) return HYPE_TINT;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = mkCtx(c), im = x.createImageData(W, H), d = im.data, P = ['#0a0418', '#1c0a40', '#38125e', '#5c1a78', '#8a2688'].map(hexRgb);
+  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const u = (i - W * 0.5) / (W * 0.75), v = (y - H * 0.5) / (H * 0.62), q = Math.hypot(u, v), a = Math.atan2(v, u), arm = 0.5 + 0.5 * Math.cos(a * 2 - q * 6.5), l = clamp((0.3 + 0.7 * arm) * (1.1 - q * 0.55), 0, 1) * 4 + BAY[(y & 3) * 4 + (i & 3)] * 0.9, o = P[clamp(Math.round(l), 0, 4)], k = (y * W + i) * 4; d[k] = o[0]; d[k + 1] = o[1]; d[k + 2] = o[2]; d[k + 3] = 255; }
+  x.putImageData(im, 0, 0); return (HYPE_TINT = c);
+}
+function drawHypeBack(t) { // straight after the background: everything here stays behind faces, bubble and numbers
+  const hk = G.hk, ps = pScreen();
+  if (hk[4] > 0) { g.globalCompositeOperation = 'color'; g.globalAlpha = HYPE.tint * hk[4]; g.fillStyle = '#a028e0'; g.fillRect(-4, -4, W + 8, H + 8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = HYPE.tintAdd * hk[4]; g.drawImage(hypeTint(), 0, 0); }
+  g.globalCompositeOperation = 'lighter';
+  if (G.fxPulse > 0) { g.globalAlpha = HYPE.pulse * G.fxPulse; g.fillStyle = hk[4] > 0.5 ? '#e08cff' : '#8fb4ff'; g.fillRect(-4, -4, W + 8, H + 8); }
+  if (hk[3] > 0) for (let i = 0; i < 5; i++) { g.globalAlpha = hk[3] * (0.3 - i * 0.055) * (0.8 + 0.2 * Math.sin(t * 4)) * (1 + 0.5 * G.fxPulse); g.fillStyle = i & 1 ? '#c43cff' : '#ff3fbf'; const a = 2 + i; g.fillRect(a, a, W - a * 2, 1); g.fillRect(a, H - 1 - a, W - a * 2, 1); g.fillRect(a, a + 1, 1, H - a * 2 - 2); g.fillRect(W - 1 - a, a + 1, 1, H - a * 2 - 2); } // light spilling in from the neon rim
+  if (G.fxGlow > 0) { const R = G.rd * G.z, q = 1 - G.fxGlow; g.globalAlpha = 0.3 * G.fxGlow; fcirc(g, ps.x, ps.y - R * 0.1, R * lerp(HYPE.glow[0], HYPE.glow[1], q), '#ffd0f4'); g.globalAlpha = 0.22 * G.fxGlow; fcirc(g, ps.x, ps.y - R * 0.1, R * lerp(HYPE.glow[0], HYPE.glow[1], q) * 0.7, '#ffffff'); }
+  g.globalCompositeOperation = 'source-over';
+  for (const b of G.bursts) { // one big pointed star opening behind the hero
+    const k = b.t / HYPE.burstT, L = b.r * 1.1 + 34 * (1 - Math.pow(1 - k, 2.4)), wd = Math.max(1, 5 * (1 - k)); g.globalAlpha = 0.85 * (1 - k * k);
+    for (let i = 0; i < 8; i++) { const a = b.a + i * Math.PI / 4, l = i & 1 ? L * 0.62 : L, cs = Math.cos(a), sn = Math.sin(a); g.fillStyle = i & 1 ? '#c77bff' : '#ff9ae6'; for (let u = b.r * 0.6; u < l; u += 2) { const w = Math.max(1, Math.round(wd * (1 - u / l) * 2)); g.fillRect(Math.round(b.x + cs * u - w / 2), Math.round(b.y + sn * u - w / 2), w, w); } }
+  }
+  for (let i = G.ghosts.length - 1; i >= 0; i--) { // after-images: flat shadows of the body, no face
+    const q = G.ghosts[i]; if (Math.hypot(q.x - ps.x, q.y - ps.y) < 3) continue; g.globalAlpha = [0.34, 0.22, 0.12][i] * hk[3]; g.fillStyle = ['#ff8de6', '#c77bff', '#5ff6ff'][i];
+    const Ry = q.R * q.sy, Rx = q.R * q.sx; for (let y = Math.ceil(-0.92 * Ry); y <= 0.78 * Ry; y++) { const n = y / Ry, w = Math.round(slymeHW(n) * Rx); if (w > 0) g.fillRect(Math.round(q.x + q.ln * (0.3 - n) * q.R) - w, Math.round(q.y) + y, w * 2 + 1, 1); }
+  }
+  for (const q of G.fx) { const x = Math.round(q.x), y = Math.round(q.y), k = q.life / q.max; g.globalAlpha = clamp(k * 1.5, 0, 1); g.fillStyle = q.c;
+    if (q.k === 'twinkle') { const s = Math.sin(t * 11 + q.ph) > 0 ? (k > 0.55 ? 2 : 1) : 0; g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s, 1, s * 2 + 1); }
+    else if (q.k === 'dust' && k > 0.5) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } else g.fillRect(x, y, 1, 1); }
+  g.globalAlpha = 1;
+}
+function drawHypeRim(t) { // 30-: the neon tube itself, two dots thick on the very edge (the HUD letters start four dots in)
+  const k = G.hk[3]; if (k <= 0) return; const cols = ['#ff3fbf', '#c43cff', '#3ff0ff', '#c43cff'], per = (W + H) * 2, seg = 24, off = Math.floor(t * 30);
+  for (let w = 0; w < 2; w++) { g.globalAlpha = k * (w ? 0.45 : 0.95);
+    for (let i = 0; i < per; i += seg) { g.fillStyle = cols[((Math.floor((i + off) / seg) % 4) + 4) % 4]; const n = Math.min(seg, per - i);
+      if (i < W) g.fillRect(i, w, Math.min(n, W - i), 1); if (i + n > W && i < W + H) { const a = Math.max(i, W) - W, b = Math.min(i + n, W + H) - W; g.fillRect(W - 1 - w, a, 1, b - a); }
+      if (i + n > W + H && i < W * 2 + H) { const a = Math.max(i, W + H) - W - H, b = Math.min(i + n, W * 2 + H) - W - H; g.fillRect(W - b, H - 1 - w, b - a, 1); }
+      if (i + n > W * 2 + H) { const a = Math.max(i, W * 2 + H) - W * 2 - H, b = i + n - W * 2 - H; g.fillRect(w, H - b, 1, b - a); } } }
+  g.globalAlpha = 1;
+}
 function drawGame(dt) {
   const t = G.t, z = G.z;
   const shx = G.shake > 0 ? Math.round(rnd(-2, 2) * G.shake * 6) : 0, shy = G.shake > 0 ? Math.round(rnd(-2, 2) * G.shake * 6) : 0;
   g.setTransform(1, 0, 0, 1, shx, shy);
-  drawBG(dt, t, 1 + G.lateK * 1.6 + Math.hypot(G.vx, G.vy) * z / 160, G.x * z, G.y * z);
+  drawBG(dt, t, (1 + G.lateK * 1.6 + Math.hypot(G.vx, G.vy) * z / 160) * lerp(1, HYPE.sky, G.hk[2]), G.x * z, G.y * z);
+  drawHypeBack(t);
   // rings behind
   for (const r of G.rings) { g.globalAlpha = clamp(r.life / r.max, 0, 1); ringPx(g, r.x, r.y, r.r, r.c, r.th, r.wob, t); } g.globalAlpha = 1;
   // prey
@@ -2279,7 +2360,7 @@ function drawGame(dt) {
   // texts
   for (const tx of G.texts) { const a = clamp(tx.life / tx.max * 2, 0, 1); g.globalAlpha = a; otext(g, tx.s, tx.x, tx.y, tx.col, tx.sc, 1, '#050818'); } g.globalAlpha = 1;
   g.setTransform(1, 0, 0, 1, 0, 0);
-  drawHUD(t);
+  drawHUD(t); drawHypeRim(t);
   if (G.scaleBanner > 0) { const k = G.scaleBanner; g.globalAlpha = clamp(k, 0, 1); tubeText(g, 'SCALE UP!', W / 2, H * 0.3, '#ffd76a', '#fff6d8', 3, 1, '#4a1a5a', '#ffd76a'); otext(g, FORMS[G.form].en, W / 2, H * 0.3 + 26, '#3ff0ff', 2, 1, '#050818'); g.globalAlpha = 1; }
   if (G.flash > 0) { g.globalAlpha = Math.min(0.85, G.flash); g.fillStyle = G.flashCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 }
@@ -2741,7 +2822,7 @@ function allClearHTML(r) {
     + (rest.length ? '<small class="left">' + rest.join(' と ') + ' は まだ のこってるよ</small>' : '<small class="left">EASY も NORMAL も HARD も ぜんぶ せいは！</small>') + '</div>';
 }
 function shareText(r) {
-  return 'SLYME EATS GALAXY VER.4.7\n'
+  return 'SLYME EATS GALAXY VER.4.8\n'
     + 'ST' + r.st.n + ' ' + r.song.name + ' / ' + r.df.en + '\n'
     + 'SCORE ' + fmt(r.total) + ' / RANK ' + r.rank + (r.newBestD ? ' / NEW BEST' : '') + '\n'
     + 'MAX COMBO ' + r.maxCombo + ' / PERFECT ' + Math.round(r.prate * 100) + '%' + (r.fullCombo ? ' / TEMPO KEEP' : '') + (r.noMiss ? ' / NO MISS' : '') + '\n'
@@ -2768,7 +2849,7 @@ function makeCard(r) {
   x.fillStyle = '#ff3fbf'; x.fillRect(4, 4, cw - 8, 1); x.fillRect(4, ch - 5, cw - 8, 1); x.fillStyle = '#3ff0ff'; x.fillRect(4, 5, 1, ch - 10); x.fillRect(cw - 5, 5, 1, ch - 10);
   for (const [px, py] of [[6, 6], [cw - 8, 6], [6, ch - 8], [cw - 8, ch - 8]]) { x.fillStyle = '#8a9cc8'; x.fillRect(px, py, 2, 2); x.fillStyle = '#ffffff'; x.fillRect(px, py, 1, 1); }
   drawBadge(x, cw, 0.4, true); // badge at top (draws in a 14px band)
-  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.7', cw / 2, 43, '#ffd76a', 1, 1);
+  tubeText(x, 'SLYME EATS', cw / 2, 18, '#ff3fbf', '#ffd6f2', 1, 1); tubeText(x, 'GALAXY', cw / 2, 27, '#3ff0ff', '#effeff', 2, 1, '#3a0a5a'); ptext(x, 'VER.4.8', cw / 2, 43, '#ffd76a', 1, 1);
   // slime in reached form
   const R = 20; x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.18; fcirc(x, cw / 2, 82, R * 1.7, ['#5ff6ff', '#8ff3ff', '#ffc85a', '#c78bff', '#ffffff'][r.form]); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
   drawSlimeFull(x, r.ch, cw / 2, 86, R, { t: 1.3, form: r.form, mouth: 0.3 });
